@@ -36,10 +36,7 @@ interface Flying {
   spin: number;
 }
 
-/**
- * After 𝑥 = 1 the page lets the kid go: they walk onto a graduation stage in the cap from the prologue's shelf,
- * the worksheet comes down as a diploma, and the cap goes up with every symbol from the journey.
- */
+/** Graduation scene: the worksheet becomes a diploma, followed by a cap toss. */
 export class Epilogue extends Phaser.Scene {
   private args!: EpilogueArgs;
   private g!: Phaser.GameObjects.Graphics;
@@ -53,6 +50,7 @@ export class Epilogue extends Phaser.Scene {
   constructor() {
     super('Epilogue');
   }
+
   init(args: EpilogueArgs): void {
     this.args = args;
     this.t = 0;
@@ -62,6 +60,7 @@ export class Epilogue extends Phaser.Scene {
     this.confetti = [];
     this.figure = new StickFigure();
   }
+
   create(): void {
     const camera = this.cameras.main.setBackgroundColor('#090b0d');
     camera.fadeIn(1400, 250, 251, 255);
@@ -84,9 +83,11 @@ export class Epilogue extends Phaser.Scene {
       this.input.keyboard?.removeAllListeners();
     });
   }
+
   private get character() {
     return CHARACTERS.find((c) => c.id === this.args.character) ?? CHARACTERS[0];
   }
+
   private skip(): void {
     if (this.t > 0.5) this.t = Math.max(this.t, END);
   }
@@ -179,12 +180,10 @@ export class Epilogue extends Phaser.Scene {
     }
     g.fillStyle(0x161d36, 1).fillRect(0, 0, 1280, 44);
     g.lineStyle(2, 0x24305a, 1).lineBetween(0, 44, 1280, 44);
-    // Boards and the stage's front edge.
     g.fillStyle(0x0b1020, 1).fillRect(0, FLOOR, 1280, 44);
     g.lineStyle(2, 0x6b7bb0, 0.9)
       .lineBetween(0, FLOOR, 1280, FLOOR)
       .lineBetween(0, FLOOR + 44, 1280, FLOOR + 44);
-    // Lectern.
     g.fillStyle(0x0b1020, 1).fillPoints(
       [
         new Phaser.Geom.Point(900, 470),

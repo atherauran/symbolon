@@ -24,6 +24,7 @@ export const near = (a: number, b: number) => Math.abs(a - b) < EPS;
 function gcd(a: number, b: number): number {
   return b ? gcd(b, a % b) : Math.abs(a);
 }
+
 function exact(n: number, d = 1): Value {
   if (!d) throw new Error('Cannot divide by zero');
   const g = gcd(n, d) || 1,
@@ -59,6 +60,7 @@ function binary(op: string, a: Value, b: Value): Value {
   for (let i = 0; i < Math.abs(b.num); i++) result = binary('*', result, a);
   return b.num < 0 ? binary('/', exact(1), result) : result;
 }
+
 function root(v: Value): Value {
   if (v.num < -EPS) throw new Error('A negative number has no real square root');
   if (v.fraction) {
@@ -70,12 +72,8 @@ function root(v: Value): Value {
   return real(Math.sqrt(Math.max(0, v.num)));
 }
 
-interface Lexeme {
-  text: string;
-  at: number;
-}
 class Parser {
-  tokens: Lexeme[] = [];
+  tokens: string[] = [];
   index = 0;
   constructor(source: string) {
     const normalized = source.replaceAll('×', '*').replaceAll('÷', '/').replaceAll('−', '-').replaceAll('𝑥', 'x');
@@ -85,16 +83,19 @@ class Parser {
       regex.lastIndex = at;
       const match = regex.exec(normalized);
       if (!match) throw new Error('This symbol is not supported');
-      if (match[0].trim()) this.tokens.push({ text: match[0], at });
+      if (match[0].trim()) this.tokens.push(match[0]);
       at = regex.lastIndex;
     }
   }
+
   peek(): string {
-    return this.tokens[this.index]?.text ?? '';
+    return this.tokens[this.index] ?? '';
   }
+
   take(): string {
-    return this.tokens[this.index++]?.text ?? '';
+    return this.tokens[this.index++] ?? '';
   }
+
   parse(min = 0): Expression {
     const token = this.take();
     let left: Expression;
@@ -118,6 +119,7 @@ class Parser {
     return left;
   }
 }
+
 function run(node: Expression, x?: Value): Value {
   if (node.type === 'number') return Number.isInteger(node.value) ? exact(node.value) : real(node.value);
   if (node.type === 'variable') {

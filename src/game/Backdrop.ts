@@ -10,6 +10,7 @@ export class Backdrop extends Phaser.Scene {
   constructor() {
     super('Backdrop');
   }
+
   create(): void {
     this.events.on(Phaser.Scenes.Events.WAKE, () => this.cameras.main.resetFX());
     this.art = this.add.graphics();
@@ -20,6 +21,7 @@ export class Backdrop extends Phaser.Scene {
     text(this, 946, 139, '90°', 15, '#94a2ad');
     text(this, 715, 393, '180°', 15, '#94a2ad');
   }
+
   update(_time: number, delta: number): void {
     this.elapsed += delta / 1000;
     const t = this.elapsed,

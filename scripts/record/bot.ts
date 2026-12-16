@@ -1,9 +1,4 @@
-/**
- * The recording autopilot. record.mjs loads it into the running game through Vite, so it shares the game's own
- * modules. Nothing can hurt the player; otherwise it plays like a person, with mouse and keyboard input only and a
- * drawn cursor: it carries symbols or throws them into slots, repairs Falsehoods for the symbols they hold, swats
- * at them, runs and jumps.
- */
+/** Autopilot for recorded playthroughs. Hazards are disabled; actions use simulated mouse and keyboard input. */
 import { World } from '../../src/game/World';
 import { Prologue } from '../../src/game/Prologue';
 import { AudioEngine } from '../../src/game/audio';
@@ -81,16 +76,20 @@ function hold(key: Key, on = true): void {
   if (on) down.set(key, Infinity);
   else down.delete(key);
 }
+
 function tap(key: Key): void {
   down.set(key, Math.round(rand(4, 7)));
 }
+
 function steer(direction: number): void {
   hold('d', direction > 0);
   hold('a', direction < 0);
 }
+
 function releaseAll(): void {
   down.clear();
 }
+
 function flushKeys(): void {
   for (const key of Object.keys(KEYS) as Key[]) {
     const left = down.get(key) ?? 0,
@@ -106,10 +105,7 @@ function flushKeys(): void {
   }
 }
 
-/**
- * The cursor follows a damped spring toward its target, bending slightly on long moves the way a wrist arcs.
- * A target is a function, so it can track a point in the world while the camera scrolls.
- */
+/** Spring-driven cursor targets can follow world positions as the camera moves. */
 const cursor = { x: 1010, y: 330, vx: 0, vy: 0, pressed: 0 };
 let target: (() => Point) | null = null;
 let snappy = false;
@@ -121,25 +117,31 @@ function aimScreen(point: () => Point, fast = false): void {
   target = point;
   snappy = fast;
 }
+
 function aimWorld(point: () => Point, fast = false): void {
   aimScreen(() => screenOf(point()), fast);
 }
+
 function letGo(): void {
   if (target) rest = { x: cursor.x, y: cursor.y };
   target = null;
   snappy = false;
 }
+
 function settled(tolerance = 4): boolean {
   const goal = target?.() ?? rest;
   return Math.hypot(goal.x - cursor.x, goal.y - cursor.y) < tolerance && Math.hypot(cursor.vx, cursor.vy) < 90;
 }
+
 function click(): void {
   events.push({ kind: 'mouse', type: 'mousePressed', x: cursor.x, y: cursor.y, button: 'left', held: true });
   cursor.pressed = Math.round(rand(4, 7));
 }
+
 function wheel(deltaY: number): void {
   events.push({ kind: 'mouse', type: 'mouseWheel', x: cursor.x, y: cursor.y, deltaY });
 }
+
 function moveCursor(): void {
   const goal = target?.() ?? rest;
   if (Math.hypot(goal.x - lastGoal.x, goal.y - lastGoal.y) > 60) {
@@ -165,6 +167,7 @@ function moveCursor(): void {
     events.push({ kind: 'mouse', type: 'mouseReleased', x: cursor.x, y: cursor.y, button: 'left' });
   pointer.style.transform = `translate(${cursor.x}px, ${cursor.y}px)`;
 }
+
 function makePointer(): void {
   pointer = document.createElement('div');
   pointer.innerHTML =
@@ -219,11 +222,13 @@ function me() {
     blockedRight: body.blocked.right,
   };
 }
+
 function screenOf(p: Point): Point {
   const camera = world?.cameras?.main;
   if (!camera) return { x: cursor.x, y: cursor.y };
   return { x: (p.x - camera.scrollX - 640) * camera.zoom + 640, y: (p.y - camera.scrollY - 360) * camera.zoom + 360 };
 }
+
 function worldOf(p: Point): Point {
   const camera = W().cameras.main;
   return { x: (p.x - 640) / camera.zoom + 640 + camera.scrollX, y: (p.y - 360) / camera.zoom + 360 + camera.scrollY };
@@ -258,6 +263,7 @@ function floor(): [number, number] {
       right = Math.min(right, p.rect.x - p.width / 2);
   return [left, right - 35];
 }
+
 /** Spots to keep off: the launch pad fires as soon as it is armed. */
 function safe(x: number): number {
   const [a, b] = floor();
@@ -273,6 +279,7 @@ function* wait(seconds: number): Co {
   const end = now + seconds;
   while (now < end) yield;
 }
+
 function* until(test: () => boolean, timeout = 60): Co<boolean> {
   const end = now + timeout;
   while (!test()) {
@@ -281,6 +288,7 @@ function* until(test: () => boolean, timeout = 60): Co<boolean> {
   }
   return true;
 }
+
 /** Runs a routine while `keep` holds; stops it, and lets go of everything, the moment it doesn't. */
 function* guarded(routine: Co, keep: () => boolean): Co {
   for (;;) {
@@ -328,6 +336,7 @@ function* walkTo(goal: number | (() => number), tolerance = 10, timeout = 25): C
     yield;
   }
 }
+
 /** Whether the floor under the player continues level for `distance` px ahead, with nothing in the way. */
 function groundAhead(direction: number, distance: number): boolean {
   const body = W().playerBody,
@@ -338,6 +347,7 @@ function groundAhead(direction: number, distance: number): boolean {
   );
   return Boolean(under) && !obstacle(direction);
 }
+
 /** The platform directly ahead of the player's body, if any. */
 function obstacle(direction: number): Platform | undefined {
   const body = W().playerBody;
@@ -351,11 +361,13 @@ function obstacle(direction: number): Platform | undefined {
     return ahead && top(p) < body.bottom - 1 && p.rect.y + p.height / 2 > body.top;
   });
 }
+
 function* jump(holdFor = 0.3): Co {
   hold('space');
   yield* wait(holdFor);
   hold('space', false);
 }
+
 /**
  * A jump onto a platform: takes off now and steers in the air to land at `landX`, keeping clear of the
  * platform's near edge until high enough to pass over it.
@@ -384,10 +396,12 @@ function* hop(landX: number, landTop: () => number, edge?: number, holdFor = 0.4
     steer(Math.abs(desired - p.vx) < 35 ? 0 : desired - p.vx);
     yield;
   }
+
   steer(0);
   const p = me();
   return p.grounded && Math.abs(p.bottom - landTop()) < 10;
 }
+
 /** Walks right until the zone hands over to the next one, waiting at gates that are still opening. */
 function* walkRight(): Co {
   const zone = live();
@@ -407,6 +421,7 @@ interface Flight {
   /** The closest it passes to `goal`. */
   miss: number;
 }
+
 /** Simulates a thrown token the way Arcade Physics moves it: gravity 700, drag 80, speed cap 1100. */
 function fly(angle: number, source: string, goal?: (t: number) => Point & { w: number }): Flight {
   const p = W().player,
@@ -441,6 +456,7 @@ function fly(angle: number, source: string, goal?: (t: number) => Point & { w: n
   }
   return { slot: -1, hit: -1, miss };
 }
+
 /** The throw angles toward `side` that satisfy `ok`, flattest first. */
 function angles(side: number, ok: (angle: number) => boolean): number[] {
   const found: number[] = [];
@@ -450,6 +466,7 @@ function angles(side: number, ok: (angle: number) => boolean): number[] {
   }
   return found.sort((a, b) => Math.abs(Math.sin(a)) - Math.abs(Math.sin(b)));
 }
+
 /** Puts the cursor where the game reads `angle`, at a natural distance along it. */
 function aimAngle(angle: () => number, reach: number): void {
   aimScreen(() => {
@@ -463,12 +480,13 @@ function aimAngle(angle: () => number, reach: number): void {
     }
   }, true);
 }
-/** The angle the game would throw at right now, from the cursor. */
+
 function cursorAngle(): number {
   const p = W().player,
     point = worldOf(cursor);
   return Math.atan2(point.y - (p.y - 10), point.x - p.x);
 }
+
 function* release(angle: number, reach: number): Co<boolean> {
   aimAngle(() => angle, reach);
   const steady = yield* until(() => settled(2.5) && Math.abs(cursorAngle() - angle) < 0.012, 1.6);
@@ -493,12 +511,6 @@ function looseTokens(source?: string): Token[] {
   return W().tokens.filter(
     (t) => t.state !== 'held' && (!source || t.source === source) && t.x > a - 25 && t.x < b + 25 && t.y < GY + 5,
   );
-}
-function* face(direction: number): Co {
-  if (Math.sign(W().facing) === Math.sign(direction)) return;
-  steer(direction);
-  yield* wait(0.05);
-  steer(0);
 }
 
 function* pickUp(token: Token): Co {
@@ -582,7 +594,6 @@ function* deliver(slot: number): Co {
   yield* wait(rand(0.28, 0.45));
 }
 
-/** Takes a symbol out of a slot. */
 function* takeOut(slot: number): Co {
   const rail = W().rail;
   yield* walkTo(safe(slotX(rail, slot) + rand(-40, 40)), 16, 10);
@@ -603,10 +614,10 @@ function* putDown(): Co {
     tap('e');
     yield* wait(0.35);
   }
+
   letGo();
 }
 
-/** A swing at something: point at it, click. */
 function* strike(at: Point): Co {
   aimWorld(() => at, true);
   yield* until(() => settled(25), 0.6);
@@ -667,6 +678,7 @@ function* repair(foe: Foe): Co {
     yield* until(() => !alive(foe), 2);
   }
 }
+
 /** Gets within a comfortable throw of a Falsehood and throws, leading it as it walks. */
 function* throwAt(foe: Foe): Co {
   const source = W().held!.source;
@@ -693,7 +705,6 @@ function* throwAt(foe: Foe): Co {
     return;
   }
   const choice = options[Math.floor(Math.random() * Math.min(3, options.length))];
-  // Re-aim continuously as it walks.
   aimAngle(
     () => {
       const again = angles(direction, (a) => {
@@ -766,6 +777,7 @@ function report(): void {
     `device ${W().device?.state ?? '-'} solved ${zone.solved} foes ${foes.join(' ')}`,
   );
 }
+
 function* playZone(): Co {
   const zone = live();
   if (!seen.has(zone)) {
@@ -778,7 +790,6 @@ function* playZone(): Co {
   yield* traverse();
 }
 
-/** A moment to take in a new zone and its objective. */
 function* orient(): Co {
   const zone = live(),
     look = zone.zone.duel
@@ -1012,6 +1023,7 @@ function* crossMoving(): Co {
     yield* until(() => me().grounded, 2);
   }
 }
+
 /**
  * In-air steering toward `landX`, shared by the jump planner and the jump itself: head for the landing spot, but
  * hold off near the platform's edge until the feet are above its top.
@@ -1028,6 +1040,7 @@ function airSteer(x: number, bottom: number, vx: number, landX: number, width: n
   const desired = clamp((landX - x) * 7, -speed, speed);
   return Math.abs(desired - vx) < 35 ? 0 : Math.sign(desired - vx);
 }
+
 /** Searches jump lengths for one that, taken now, lands on a (possibly moving) platform without a hard collision. */
 function planJump(landX: number, width: number, topAt: (dt: number) => number): number | null {
   const speed = RUN * character().speed;
@@ -1059,6 +1072,7 @@ function planJump(landX: number, width: number, topAt: (dt: number) => number): 
   }
   return null;
 }
+
 function* hopPlanned(landX: number, width: number, platformTop: () => number, holdFor: number): Co {
   hold('space');
   const start = now;
@@ -1071,6 +1085,7 @@ function* hopPlanned(landX: number, width: number, platformTop: () => number, ho
     steer(airSteer(p.x, p.bottom, p.vx, landX, width, platformTop()));
     yield;
   }
+
   steer(0);
 }
 
@@ -1080,6 +1095,7 @@ function center(element: Element): Point {
   const r = element.getBoundingClientRect();
   return { x: r.left + r.width * rand(0.35, 0.65), y: r.top + r.height * rand(0.4, 0.6) };
 }
+
 function* press(selector: string): Co<boolean> {
   const element = visible(selector);
   if (!element) return false;
@@ -1092,6 +1108,7 @@ function* press(selector: string): Co<boolean> {
   letGo();
   return true;
 }
+
 function* titleScreen(): Co {
   yield* until(() => Boolean(visible('.title-screen')), 10);
   rest = { x: 860, y: 260 };
@@ -1099,13 +1116,13 @@ function* titleScreen(): Co {
   yield* press(config.resume ? '[data-action="continue"]' : '[data-action="prologue"]');
   if (config.resume) return;
   yield* until(() => Boolean(prologue?.scene.isActive()), 5);
-  // The desk fades in; look over the five pens, then pick one.
   yield* wait(2.4);
   const pen = CHARACTERS.findIndex((c) => c.id === config.pen);
   for (let i = 0; i < CHARACTERS.length; i++) {
     aimScreen(() => ({ x: 800 + i * 50 + 3, y: 507 }));
     yield* wait(rand(0.9, 1.3));
   }
+
   aimScreen(() => ({ x: 800 + pen * 50 + 2, y: 506 }));
   yield* until(() => settled(2), 2);
   yield* wait(0.8);

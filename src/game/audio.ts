@@ -15,10 +15,12 @@ export class AudioEngine {
     this.master.gain.value = this.settings.sound ? this.settings.volume * 0.28 : 0;
     void this.context.resume();
   }
+
   configure(settings: Settings): void {
     this.settings = settings;
     if (this.master) this.master.gain.value = settings.sound ? settings.volume * 0.28 : 0;
   }
+
   tone(frequency: number, duration: number, type: OscillatorType = 'sine', gain = 0.22, end?: number): void {
     if (!this.context || !this.master || !this.settings.sound) return;
     const now = this.context.currentTime,
@@ -39,6 +41,7 @@ export class AudioEngine {
       envelope.disconnect();
     };
   }
+
   play(event: 'grab' | 'throw' | 'jump' | 'hit' | 'solve' | 'wrong' | 'damage' | 'unlock' | 'boss'): void {
     const sounds: Record<typeof event, [number, number, OscillatorType, number, number]> = {
       grab: [540, 0.13, 'sine', 0.2, 720],
@@ -57,6 +60,7 @@ export class AudioEngine {
       this.tone(880, 1.5, 'sine', 0.06);
     }
   }
+
   update(dt: number, chapter: number, combat: boolean): void {
     this.musicTimer -= dt;
     if (this.musicTimer > 0) return;

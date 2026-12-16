@@ -1,15 +1,5 @@
 #!/usr/bin/env node
-/**
- * Records a full playthrough of Symbolon as an MP4.
- *
- * The page runs on a virtual clock (clock.js) and the autopilot (bot.ts) plays it with real mouse and keyboard
- * input. Every frame is stepped and captured explicitly, so the video is smooth however slow the machine renders.
- *
- *   npm run record                          full playthrough → recordings/symbolon-playthrough.mp4
- *   npm run record -- --pen blue            choose the pen (orange, green, yellow, blue, red)
- *   npm run record -- --from 3.2 --to 4.0   start at a checkpoint (region.zone) and stop on reaching another
- *   npm run record -- --dry                 play without rendering or capturing, for testing the autopilot
- */
+/** Steps the game on a virtual clock and records the autopilot. See README for usage. */
 import { spawn } from 'node:child_process';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
@@ -31,7 +21,6 @@ const { values: options } = parseArgs({
     dry: { type: 'boolean', default: false },
     /** Save a still every N seconds of game time, for checking a dry run. */
     stills: { type: 'string' },
-    /** Give up after this many minutes of game time. */
     limit: { type: 'string', default: '75' },
     audio: { type: 'boolean', default: true },
   },
@@ -236,6 +225,7 @@ function waveHeader(bytes, rate = 32000) {
   header.writeUInt32LE(bytes, 40);
   return header;
 }
+
 function run(command, args) {
   return new Promise((resolve, reject) =>
     spawn(command, args, { stdio: 'inherit' }).on('close', (code) =>

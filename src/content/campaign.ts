@@ -7,7 +7,6 @@ export interface Zone {
   beat: Beat;
   /** Boss phases of one duel are consecutive zones sharing one arena and one x-range. */
   duel: boolean;
-  /** The encounter this zone belongs to. */
   title: string;
   subtitle: string;
   /** World x-range [start, end). Zones sit edge to edge along one rightward spine. */
@@ -25,6 +24,7 @@ export interface Region {
   huge: number;
   zones: Zone[];
 }
+
 /** Zone widths in world pixels: a device zone spans start ground + device; a duel arena is one screen. */
 export const ZONE_WIDTH = 2300;
 export const ARENA_WIDTH = 1280;
@@ -125,22 +125,10 @@ const phase = (
   hazard: Beat['hazard'],
   hits: number,
   rest: Partial<BossPhase> = {},
-): BossPhase => ({
-  name,
-  component,
-  objective: counter,
-  rail: spec,
-  attack,
-  counter,
-  hazard,
-  layout: 'arena',
-  hits,
-  ...rest,
-});
+): BossPhase => ({ name, component, objective: counter, rail: spec, attack, hazard, layout: 'arena', hits, ...rest });
 
-/*
- * Objectives say what to achieve, never the number or the method. Every value a puzzle needs is in the scene:
- * tiles, bricks, rulers, stopwatches, counters, labels on loads. `intro` states a law once, when it first matters.
+/* Objectives describe the goal; measurements and other inputs belong in the scene.
+ * Introduce each law when it first matters.
  */
 const ENCOUNTERS: Draft[][] = [
   // Chapter I — One Becomes Many
@@ -679,15 +667,11 @@ function layout(): Region[] {
 export const REGIONS = layout();
 export const ZONE_COUNT = REGIONS.reduce((n, r) => n + r.zones.length, 0);
 
-/** Zones in play order, with their region and index. */
 export const ALL_ZONES = REGIONS.flatMap((region, r) => region.zones.map((zone, z) => ({ zone, region: r, index: z })));
 export const zoneOrder = (region: number, zone: number) =>
   ALL_ZONES.findIndex((entry) => entry.region === region && entry.index === zone);
 
-/**
- * The known set at a checkpoint: every token and law of every rail solved before it. Racks only offer known
- * tokens; new ones are found loose in the world or dropped by Falsehoods. Each concept lengthens focus.
- */
+/** Tokens and laws learned before this checkpoint; they also determine rack contents and maximum focus. */
 export function knownBefore(region: number, zone: number): string[] {
   const known = new Set<string>();
   for (const { zone: done } of ALL_ZONES.slice(0, zoneOrder(region, zone))) {

@@ -5,7 +5,7 @@
  *   force  forces that claim to balance (L = R); a thrown number adds a force to the weaker side
  *   chem   an equation whose atoms don't match; a thrown molecule adds one where the equation is short
  *   bio    a food chain with links missing; a thrown organism puts a missing link back
- * A thrown ÷ halves how wrong a math or force Falsehood is. No Phaser dependencies.
+ * A thrown ÷ halves how wrong a math or force Falsehood is.
  */
 import { brokenChain } from './bio';
 import { equationText, makeEquation, missing, type Species } from './chem';

@@ -24,7 +24,7 @@ export interface RuntimeArgs {
   emit: (event: GameEvent) => void;
   chapterCard?: boolean;
 }
-/** A Falsehood: a false statement that walks. Throws that move it toward true repair it. */
+
 interface Enemy {
   rect: Phaser.GameObjects.Rectangle;
   body: Phaser.Physics.Arcade.Body;
@@ -68,6 +68,7 @@ interface Pulse {
   trail: Phaser.Math.Vector2[];
   boss: boolean;
 }
+
 /** A zone built in the world: its rail, racks, device and gate. Its device draws in the zone's own coordinates. */
 interface LiveZone {
   zone: Zone;
@@ -82,7 +83,6 @@ interface LiveZone {
   rail: Rail;
   racks: Rack[];
   device?: Device;
-  /** The wall at the zone's right edge; it slides up once the zone is solved. */
   gate: Platform;
   bridge?: Platform;
   core: { x: number; y: number };
@@ -95,13 +95,13 @@ interface LiveZone {
 const RAIL_X = 655,
   RAIL_Y = 536,
   GATE_TOP = -420;
-/** Knowledge replaces health: each known concept adds focus, up to a cap. A hit costs one full point of it. */
+/** Learned concepts increase maximum focus, up to a cap. */
 const FOCUS_PER_CONCEPT = 0.2,
   FOCUS_BONUS_CAP = 4,
   HIT_COST = 1,
   /** 𝑥's thrown symbols hit harder than walking into things. */
   PROJECTILE_COST = 1.5,
-  /** Focus regained per second with empty hands. Kept under HIT_COST / 1.5 s of invulnerability so constant hits still drain it. */
+  /** Below HIT_COST / invulnerability time, so repeated hits still drain focus. */
   FOCUS_REGEN = 0.4,
   /** Focus spent per second while holding or editing during combat. */
   FOCUS_DRAIN = 0.6;
@@ -196,29 +196,35 @@ export class World extends Phaser.Scene {
   constructor() {
     super('World');
   }
+
   init(args: RuntimeArgs): void {
     this.args = args;
     this.save = { ...args.save, known: [...args.save.known] };
   }
+
   get beat(): Beat {
     return this.cur.zone.beat;
   }
+
   get phase(): BossPhase | undefined {
     return this.cur.zone.duel ? (this.cur.zone.beat as BossPhase) : undefined;
   }
+
   get rail(): Rail {
     return this.cur.rail;
   }
+
   get device(): Device | undefined {
     return this.cur.device;
   }
+
   get chapter(): number {
     return this.cur.region + 1;
   }
+
   get maxFocus(): number {
     return this.character.focus + Math.min(FOCUS_BONUS_CAP, this.known.size * FOCUS_PER_CONCEPT);
   }
-  /** Counts a control's use; its hint retires after a few. */
   private teach(control: string): void {
     const n = (this.uses.get(control) ?? 0) + 1;
     this.uses.set(control, n);
@@ -480,7 +486,6 @@ export class World extends Phaser.Scene {
     this.zones = this.zones.filter((z) => z !== live);
   }
 
-  /** The zone where the player now is: enemies arrive, 𝑥 watches, a duel begins. */
   private activate(chapterCard: boolean): void {
     const beat = this.beat;
     this.hitCount = this.bossStun = this.counterLock = 0;
@@ -552,6 +557,7 @@ export class World extends Phaser.Scene {
     live.platforms.push(p);
     return p;
   }
+
   private addPlatform(x: number, y: number, width: number, height: number, hidden?: boolean): Platform {
     const rect = this.add.rectangle(x, y, width, height, 0x161b1e, 0.96);
     this.ground.add(rect);
@@ -570,6 +576,7 @@ export class World extends Phaser.Scene {
     this.byRect.set(rect, platform);
     return platform;
   }
+
   private removePlatform(platform: Platform): void {
     this.byRect.delete(platform.rect);
     platform.rect.destroy();
@@ -600,12 +607,14 @@ export class World extends Phaser.Scene {
     this.tokens.push(token);
     return token;
   }
+
   private discardToken(token: Token): void {
     this.tweens.killTweensOf(token.collider);
     token.destroy();
     this.tokens = this.tokens.filter((t) => t !== token);
     if (this.held === token) this.held = null;
   }
+
   private spawnEnemy(x: number, y: number): void {
     const index = this.spawned++,
       region = REGIONS[this.cur.region];
@@ -641,6 +650,7 @@ export class World extends Phaser.Scene {
     );
     this.enemies.push(enemy);
   }
+
   private removeEnemy(enemy: Enemy): void {
     enemy.colliders.forEach((c) => c.destroy());
     enemy.label.destroy();
@@ -667,6 +677,7 @@ export class World extends Phaser.Scene {
   private get core(): { x: number; y: number } {
     return { x: this.cur.ox + this.cur.core.x, y: this.cur.core.y };
   }
+
   private buildBoss(): void {
     const core = this.core,
       size = this.chapter === 6 ? 44 : 65;
@@ -685,6 +696,7 @@ export class World extends Phaser.Scene {
     const point = pointer.positionToCamera(this.cameras.main) as Phaser.Math.Vector2;
     return Phaser.Math.Angle.Between(this.player.x, this.player.y - 10, point.x, point.y);
   }
+
   private nearbyRack(): Rack | undefined {
     const pointer = this.input.activePointer.positionToCamera(this.cameras.main) as Phaser.Math.Vector2;
     const near = this.cur.racks.filter(
@@ -696,9 +708,11 @@ export class World extends Phaser.Scene {
         Phaser.Math.Distance.Between(pointer.x, pointer.y, b.x, b.y),
     )[0];
   }
+
   private nearRail(): boolean {
     return Phaser.Math.Distance.Between(this.player.x, this.player.y, this.rail.x, this.rail.y) < 215;
   }
+
   private cycleRack(direction: number): void {
     const rack = this.nearbyRack();
     if (rack) {
@@ -706,6 +720,7 @@ export class World extends Phaser.Scene {
       this.args.audio.play('grab');
     }
   }
+
   private selectedSlot(): number {
     const pointer = this.input.activePointer.positionToCamera(this.cameras.main) as Phaser.Math.Vector2;
     const pointed = this.rail.slotAt(pointer.x, pointer.y);
@@ -903,7 +918,6 @@ export class World extends Phaser.Scene {
     this.zones.filter((z) => !z.solved && z !== this.cur).forEach((z) => this.makeRacks(z));
     return [...new Set(fresh)];
   }
-  /** The zone's gate opens. */
   private solveZone(learned: string[] = []): void {
     this.cur.solved = true;
     if (this.phase) return;
@@ -1040,7 +1054,6 @@ export class World extends Phaser.Scene {
       if (this.cur !== live) return;
       if (next.zone.x[0] === live.zone.x[0]) this.nextPhase();
       else {
-        // The duel is over: the arena opens onto the next region.
         this.transition = false;
         live.boss?.formula.destroy();
         live.boss?.label.destroy();
@@ -1050,7 +1063,6 @@ export class World extends Phaser.Scene {
     });
   }
 
-  /** The Unknown collapses into the value it always had. */
   private finishCampaign(): void {
     const core = this.core;
     this.save.complete = true;
@@ -1137,12 +1149,12 @@ export class World extends Phaser.Scene {
       this.teach('repair');
     }
   }
-  /** A repaired Falsehood dissolves and leaves its token behind. */
   private dissolve(enemy: Enemy): void {
     this.dust.burst(enemy.rect.x, enemy.rect.y, this.character.color, 30, 160);
     this.spawnToken(enemy.token, enemy.rect.x, Math.min(enemy.rect.y, 580)).body.setVelocity(0, -200);
     this.removeEnemy(enemy);
   }
+
   private damage(fromX: number, cost = HIT_COST): void {
     if (this.invulnerable > 0 || this.dying || this.transition) return;
     this.focus = Math.max(0, this.focus - cost);
@@ -1154,6 +1166,7 @@ export class World extends Phaser.Scene {
     if (!this.args.settings.reducedMotion) this.cameras.main.shake(130, 0.003);
     if (this.focus <= 0) this.die();
   }
+
   private die(): void {
     if (this.dying) return;
     this.dying = true;
@@ -1164,14 +1177,17 @@ export class World extends Phaser.Scene {
       this.scene.pause();
     });
   }
+
   restartCheckpoint(): void {
     this.scene.restart({ ...this.args, save: this.save, chapterCard: false });
   }
+
   resumeFromMenu(): void {
     this.pauseDebounce = 0.25;
     this.input.keyboard?.resetKeys();
     this.scene.resume();
   }
+
   private commitSave(): void {
     this.args.emit({ type: 'save', save: { ...this.save, known: [...this.save.known] } });
   }
@@ -1190,6 +1206,7 @@ export class World extends Phaser.Scene {
     ).setDepth(18);
     this.warnings.push({ x, y, tx, ty, timer: total, total, kind, glyph });
   }
+
   private attackPattern(): void {
     if (!this.phase && !this.beat.hazard) return;
     const kind = this.beat.hazard ?? 'bolts';
@@ -1526,7 +1543,6 @@ export class World extends Phaser.Scene {
           g.lineStyle(1, INK, 0.2).lineBetween(x - 15, y, x + 15, y + 30);
       }
       if (!live.solved && live.zone.beat.layout === 'gap') {
-        // Dashed tiles show how long the bridge must be.
         const tiles = live.zone.beat.rail.target ?? 1,
           w = 610 / tiles,
           ox = live.ox;

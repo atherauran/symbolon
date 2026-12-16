@@ -9,61 +9,75 @@
   --line: #ffffff14;
   color-scheme: dark;
 }
+
 * {
   box-sizing: border-box;
 }
+
 body {
   margin: 0;
   overflow: hidden;
 }
+
 button,
 a {
   -webkit-tap-highlight-color: transparent;
 }
+
 button {
   font: inherit;
   cursor: pointer;
   color: inherit;
 }
+
 button:disabled {
   cursor: default;
 }
+
 button:focus-visible,
 a:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 5px;
 }
+
 button {
   border: 0;
   background: none;
 }
+
 a {
   color: inherit;
   text-decoration: none;
 }
+
 #game {
   position: fixed;
   inset: 0;
 }
+
 #game canvas {
   display: block;
 }
+
 #interface {
   position: fixed;
   inset: 0;
   pointer-events: none;
 }
+
 #interface button,
 #interface a,
 #interface input,
 .modal-scrim {
   pointer-events: auto;
 }
+
 h1,
 h2,
 p {
   margin: 0;
 }
+
 .title-screen,
 .selection-screen {
   height: 100%;
@@ -71,15 +85,18 @@ p {
   display: flex;
   flex-direction: column;
 }
+
 .title-screen {
   max-width: 1680px;
   margin: auto;
   transition: opacity 0.6s;
 }
+
 .title-screen.leaving {
   opacity: 0;
   pointer-events: none;
 }
+
 header {
   height: 112px;
   display: flex;
@@ -87,6 +104,7 @@ header {
   justify-content: space-between;
   flex-shrink: 0;
 }
+
 .brand {
   display: flex;
   align-items: center;
@@ -95,6 +113,7 @@ header {
   letter-spacing: 3.3px;
   font-weight: 700;
 }
+
 .brand-mark {
   font-family: 'STIX Two Math', serif;
   color: var(--accent);
@@ -108,6 +127,7 @@ header {
   letter-spacing: 0;
   text-align: center;
 }
+
 .brand-mark:after {
   content: '';
   position: absolute;
@@ -118,14 +138,17 @@ header {
   left: -2px;
   transform: rotate(-20deg);
 }
+
 .brand-mark span {
   font-size: 19px;
 }
+
 nav {
   display: flex;
   align-items: center;
   gap: 30px;
 }
+
 .text-button {
   font-size: 11px;
   letter-spacing: 1.8px;
@@ -134,21 +157,26 @@ nav {
   color: #aeb7bc;
   transition: color 0.2s;
 }
+
 .text-button:hover {
   color: #fff;
 }
+
 .text-button span {
   margin-left: 8px;
 }
+
 .icon-button {
   font-size: 23px;
   color: #858f96;
 }
+
 .sound-icon {
   font-size: 13px;
   letter-spacing: -3px;
   margin-right: 10px;
 }
+
 .title-main {
   flex: 1;
   display: flex;
@@ -157,6 +185,7 @@ nav {
   padding-bottom: 25px;
   max-width: 580px;
 }
+
 .eyebrow {
   font-size: 11px;
   letter-spacing: 2.6px;
@@ -166,6 +195,7 @@ nav {
   gap: 11px;
   align-items: center;
 }
+
 .live-dot {
   width: 5px;
   height: 5px;
@@ -173,6 +203,7 @@ nav {
   border-radius: 100%;
   box-shadow: 0 0 14px #ff962f35;
 }
+
 .title-main h1 {
   font-size: clamp(80px, 9.4vw, 148px);
   line-height: 1.02;
@@ -183,27 +214,32 @@ nav {
   align-items: baseline;
   gap: 19px;
 }
+
 .math {
   font-family: 'STIX Two Math', serif;
   letter-spacing: -5px;
   font-size: 0.8em;
 }
+
 .period {
   color: var(--accent);
   margin-left: -3px;
 }
+
 .lead {
   font-size: 17px;
   line-height: 1.8;
   color: #97a2a9;
   letter-spacing: 0.1px;
 }
+
 .title-actions {
   display: flex;
   gap: 22px;
   align-items: center;
   margin-top: 34px;
 }
+
 .primary {
   background: var(--accent);
   color: #17120b;
@@ -221,21 +257,25 @@ nav {
   border-radius: 3px;
   box-shadow: 0 4px 25px #ff962f05;
 }
+
 .primary:hover {
   background: #ffad59;
   transform: translateY(-2px);
 }
+
 .primary span {
   font-size: 21px;
   line-height: 1;
   font-weight: 400;
 }
+
 .secondary {
   font-size: 13px;
   color: #a5afb6;
   border-bottom: 1px solid #697078;
   padding: 6px 0;
 }
+
 .game-meta {
   display: flex;
   align-items: center;
@@ -245,12 +285,14 @@ nav {
   color: #94a2ad;
   margin-top: 21px;
 }
+
 .game-meta i {
   width: 2px;
   height: 2px;
   border-radius: 50%;
   background: #5e6b74;
 }
+
 .chapter-strip {
   display: grid;
   grid-template-columns: repeat(6, 1fr);
@@ -260,6 +302,7 @@ nav {
   flex-shrink: 0;
   background: #090b0d90;
 }
+
 .chapter-link {
   display: flex;
   align-items: center;
@@ -270,18 +313,22 @@ nav {
   font-size: 12px;
   position: relative;
 }
+
 .chapter-link:not(:first-child) {
   padding-left: 22px;
   border-left: 1px solid var(--line);
 }
+
 .chapter-number {
   font-family: 'STIX Two Math', serif;
   font-size: 14px;
   color: #8e9da8;
 }
+
 .chapter-link.available {
   color: #d3d9dc;
 }
+
 .chapter-link.available:before {
   content: '';
   height: 2px;
@@ -291,18 +338,22 @@ nav {
   right: 20px;
   top: -1px;
 }
+
 .chapter-link:hover {
   color: var(--accent);
 }
+
 .chapter-symbol {
   font-family: 'STIX Two Math', serif;
   font-size: 22px;
   margin-left: auto;
   color: #8e9da8;
 }
+
 .chapter-link.available .chapter-symbol {
   color: var(--accent);
 }
+
 .bottom-note {
   height: 48px;
   display: flex;
@@ -313,31 +364,38 @@ nav {
   letter-spacing: 1.7px;
   flex-shrink: 0;
 }
+
 .bottom-note span:last-child {
   letter-spacing: 0.4px;
 }
+
 .muted {
   color: #94a2ad;
 }
+
 .selection-screen {
   background: #090b0df5;
   overflow: auto;
   pointer-events: auto;
 }
+
 .chapter-menu h2 {
   font-size: clamp(40px, 4.6vw, 66px);
   font-weight: 350;
   letter-spacing: -2px;
   margin: 17px 0 12px;
 }
+
 .chapter-menu h2 em {
   font-family: 'STIX Two Math', serif;
   font-weight: 400;
 }
+
 .hud {
   position: absolute;
   inset: 0;
 }
+
 .whiteout {
   position: absolute;
   inset: 0;
@@ -346,11 +404,13 @@ nav {
   z-index: 30;
   animation: fade-out 1.2s ease-in forwards;
 }
+
 @keyframes fade-out {
   to {
     opacity: 0;
   }
 }
+
 .hud-top {
   position: absolute;
   left: 4%;
@@ -360,35 +420,42 @@ nav {
   justify-content: space-between;
   align-items: center;
 }
+
 .hud-location {
   display: flex;
   gap: 20px;
   align-items: center;
 }
+
 #hud-chapter {
   font-size: 14px;
   letter-spacing: 2px;
   color: #d4a06d;
 }
+
 #hud-title {
   font-size: 17px;
   color: #83919a;
 }
+
 .hud-right {
   display: flex;
   align-items: center;
   gap: 22px;
 }
+
 #hud-phase {
   font-family: 'STIX Two Math', serif;
   font-size: 12px;
   color: #98a7b2;
 }
+
 .pause-button {
   font-size: 16px;
   color: #7c8a94;
   padding: 5px 10px;
 }
+
 .hud-bottom {
   position: absolute;
   bottom: 25px;
@@ -398,36 +465,43 @@ nav {
   align-items: center;
   justify-content: space-between;
 }
+
 .vitals {
   display: flex;
   align-items: center;
   gap: 15px;
 }
+
 .focus-track {
   height: 2px;
   width: 88px;
   background: #252d33;
 }
+
 .focus-track > div {
   height: 100%;
   transition: width 0.12s linear;
 }
+
 .focus-label {
   font-size: 10px;
   letter-spacing: 2px;
   color: #8c9ba6;
 }
+
 .hud-shortcuts {
   display: flex;
   gap: 20px;
   color: #bec6cb;
   font-size: 11px;
 }
+
 .hud-shortcuts small {
   color: #94a2ad;
   margin-left: 5px;
   font-size: 11px;
 }
+
 .objective {
   position: absolute;
   top: 66px;
@@ -438,14 +512,17 @@ nav {
   color: #a1afb8;
   font-size: 15px;
 }
+
 #objective-text {
   animation: objective-pulse 2.4s ease-in-out infinite;
 }
+
 @keyframes objective-pulse {
   50% {
     color: #fff;
   }
 }
+
 .progress-track {
   position: absolute;
   bottom: 0;
@@ -453,11 +530,13 @@ nav {
   width: 100%;
   background: #1b252d;
 }
+
 .progress-track > div {
   height: 1px;
   background: #a37648;
   transition: width 1s;
 }
+
 .toast {
   position: absolute;
   top: 100px;
@@ -477,10 +556,12 @@ nav {
   backdrop-filter: blur(10px);
   z-index: 15;
 }
+
 .toast.visible {
   opacity: 1;
   transform: translate(-50%, 0);
 }
+
 .toast strong {
   display: block;
   font-family: 'STIX Two Math', serif;
@@ -488,6 +569,7 @@ nav {
   font-weight: 400;
   color: #e1e7e8;
 }
+
 .toast span {
   display: block;
   font-size: 13px;
@@ -495,9 +577,11 @@ nav {
   color: #8d9aa4;
   margin-top: 4px;
 }
+
 .toast span.learned {
   font-size: 16px;
 }
+
 .chapter-card {
   position: absolute;
   inset: 0;
@@ -513,18 +597,22 @@ nav {
     visibility 0.7s;
   z-index: 20;
 }
+
 .chapter-card.opaque {
   background: #090b0d;
 }
+
 .chapter-card.visible {
   opacity: 1;
   visibility: visible;
 }
+
 .chapter-card > span {
   font-size: 12px;
   letter-spacing: 5px;
   color: var(--accent);
 }
+
 .chapter-card strong {
   font-family: 'STIX Two Math', serif;
   font-size: 64px;
@@ -532,6 +620,7 @@ nav {
   font-weight: 400;
   margin: 22px 0;
 }
+
 .chapter-card p {
   max-width: 460px;
   padding: 0 24px;
@@ -540,9 +629,11 @@ nav {
   color: #7f8d97;
   text-align: center;
 }
+
 .chapter-card .primary {
   margin-top: 32px;
 }
+
 .modal-scrim {
   position: absolute;
   inset: 0;
@@ -555,10 +646,12 @@ nav {
   overflow: auto;
   padding: 30px;
 }
+
 .pause-panel {
   width: 360px;
   padding: 25px 0;
 }
+
 .pause-panel h2,
 .controls-panel h2 {
   font-size: 47px;
@@ -567,22 +660,26 @@ nav {
   letter-spacing: -1.5px;
   margin: 20px 0;
 }
+
 .pause-panel h2 em,
 .controls-panel h2 em {
   font-family: 'STIX Two Math', serif;
   font-weight: 400;
   color: #d3d9dd;
 }
+
 .pause-panel p {
   font-size: 12px;
   line-height: 1.8;
   color: #8c9aa4;
   margin-bottom: 25px;
 }
+
 .pause-panel .primary {
   width: 100%;
   margin-bottom: 16px;
 }
+
 .menu-row {
   display: flex;
   width: 100%;
@@ -593,21 +690,26 @@ nav {
   font-size: 13px;
   color: #8b9ba6;
 }
+
 .menu-row:hover {
   color: #fff;
 }
+
 .menu-row span {
   font-size: 12px;
   color: #98a7b2;
 }
+
 .controls-panel {
   width: 610px;
   max-width: 100%;
   padding: 12px;
 }
+
 .controls-panel h2 {
   font-size: 40px;
 }
+
 .control-grid {
   display: grid;
   grid-template-columns: 165px 1fr;
@@ -617,29 +719,35 @@ nav {
   color: #acb6bd;
   align-items: center;
 }
+
 kbd {
   font-family: inherit;
   color: #ddd8ce;
   font-size: 11px;
   letter-spacing: 1px;
 }
+
 .control-note {
   font-size: 13px;
   line-height: 1.9;
   color: #a1afb8;
   margin: 20px 0 26px;
 }
+
 .death-panel {
   text-align: center;
 }
+
 .death-panel .eyebrow {
   justify-content: center;
 }
+
 .death-glyph {
   font-family: 'STIX Two Math', serif;
   font-size: 60px;
   color: var(--accent);
 }
+
 .death-panel small {
   display: block;
   font-size: 10px;
@@ -647,18 +755,22 @@ kbd {
   color: #98a7b2;
   margin-top: 30px;
 }
+
 .chapter-menu {
   width: 750px;
   max-width: 100%;
   margin: auto;
   padding: 20px 0 40px;
 }
+
 .chapter-menu h2 {
   margin-bottom: 28px;
 }
+
 .chapter-list {
   border-top: 1px solid var(--line);
 }
+
 .chapter-entry {
   width: 100%;
   display: flex;
@@ -668,32 +780,40 @@ kbd {
   padding: 18px 0;
   border-bottom: 1px solid var(--line);
 }
+
 .chapter-entry > span:nth-child(2) {
   display: flex;
   flex-direction: column;
   gap: 6px;
 }
+
 .chapter-entry strong {
   font-size: 14px;
   font-weight: 500;
 }
+
 .chapter-entry small {
   color: #a1aeb7;
   font-size: 12px;
 }
+
 .chapter-entry-symbol {
   margin-left: auto;
 }
+
 .chapter-entry:disabled {
   opacity: 0.28;
 }
+
 .chapter-entry:not(:disabled):hover strong {
   color: var(--accent);
 }
+
 .chapter-menu > p {
   font-size: 12px;
   margin-top: 22px;
 }
+
 .ending-screen {
   height: 100%;
   background: radial-gradient(ellipse at 50% 35%, #171d21, #090b0d 70%);
@@ -705,30 +825,36 @@ kbd {
   pointer-events: auto;
   overflow: auto;
 }
+
 .ending-formula {
   font-family: 'STIX Two Math', serif;
   font-size: 56px;
   margin: 23px 0;
   color: #cead88;
 }
+
 .ending-formula sup {
   font-size: 0.47em;
 }
+
 .ending-screen h2 {
   font-size: 57px;
   font-weight: 350;
   letter-spacing: -1.5px;
   line-height: 1.1;
 }
+
 .ending-screen h2 em {
   font-family: 'STIX Two Math', serif;
   font-weight: 400;
 }
+
 .ending-screen p {
   font-size: 13px;
   color: #8898a4;
   margin: 20px 0;
 }
+
 .ending-stats {
   display: flex;
   gap: 26px;
@@ -737,158 +863,201 @@ kbd {
   color: #94a2ad;
   margin: 10px 0 30px;
 }
+
 .ending-screen > .text-button {
   margin-top: 12px;
 }
+
 .credits {
   font-size: 11px;
   line-height: 1.9;
   color: #98a7b2;
   margin-top: 32px;
 }
+
 @media (min-aspect-ratio: 18/10) {
   .title-main {
     padding-bottom: 8px;
   }
+
   .title-main h1 {
     font-size: 108px;
     margin: 18px 0;
   }
+
   .title-actions {
     margin-top: 24px;
   }
+
   .chapter-strip {
     height: 64px;
   }
+
   header {
     height: 88px;
   }
 }
+
 @media (max-width: 1000px) {
   .title-screen,
   .selection-screen {
     padding: 0 4%;
   }
+
   .title-main h1 {
     font-size: 88px;
     gap: 12px;
   }
+
   .title-main {
     max-width: 470px;
   }
+
   .lead {
     font-size: 14px;
   }
+
   .chapter-link {
     font-size: 10px;
     gap: 8px;
   }
+
   .chapter-link:not(:first-child) {
     padding-left: 12px;
   }
+
   .chapter-symbol {
     display: none;
   }
+
   nav {
     gap: 18px;
   }
 }
+
 @media (max-width: 700px) {
   .title-main h1 {
     font-size: 74px;
   }
+
   .title-main {
     background: linear-gradient(90deg, #090b0df5, #090b0d00);
     max-width: 100%;
   }
+
   .eyebrow {
     font-size: 10px;
     letter-spacing: 1.5px;
   }
+
   .lead {
     font-size: 13px;
   }
+
   .title-actions {
     margin-top: 22px;
   }
+
   .primary {
     min-width: 205px;
   }
+
   .game-meta {
     font-size: 10px;
   }
+
   .chapter-strip {
     height: auto;
     grid-template-columns: 1fr;
   }
+
   .chapter-link {
     display: none;
   }
+
   .chapter-link:first-child {
     display: flex;
     height: 42px;
   }
+
   .bottom-note {
     font-size: 10px;
   }
+
   .bottom-note > span:first-child {
     display: none;
   }
+
   .brand {
     font-size: 10px;
     letter-spacing: 2px;
   }
+
   nav .text-button {
     font-size: 10px;
   }
+
   header {
     height: 80px;
   }
+
   .selection-screen {
     overflow: auto;
   }
+
   .hud-location {
     gap: 9px;
   }
+
   #hud-title {
     font-size: 14px;
   }
+
   .objective {
     font-size: 13px;
     max-width: 85%;
   }
+
   .focus-label,
   .hud-shortcuts {
     display: none;
   }
+
   .chapter-card strong {
     font-size: 36px;
   }
+
   .chapter-card p {
     font-size: 13px;
   }
+
   .controls-panel h2 {
     font-size: 30px;
   }
+
   .control-grid {
     grid-template-columns: 130px 1fr;
     font-size: 11px;
     gap: 13px;
   }
+
   .toast {
     max-width: 90%;
     width: 90%;
   }
+
   .ending-screen h2 {
     font-size: 39px;
   }
 }
+
 @media (prefers-reduced-motion: reduce) {
   * {
     transition: none !important;
     animation: none !important;
     scroll-behavior: auto !important;
   }
+
   .whiteout {
     display: none;
   }

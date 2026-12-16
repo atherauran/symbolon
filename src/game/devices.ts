@@ -47,6 +47,7 @@ export interface Ramp {
   x2: number;
   y2: number;
 }
+
 /**
  * Devices work in their own zone's coordinates: start ground from 0, the device from LIP to END.
  * The host places everything they create, and every position they report or receive, in the world.
@@ -115,6 +116,7 @@ function ruler(
     g.strokePath();
   }
 }
+
 /** A protractor centred at (x, y) covering math angles `from`..`to` (0° right, 90° up). */
 function protractor(
   scene: Phaser.Scene,
@@ -157,6 +159,7 @@ class Stopwatch {
     this.readout = text(scene, x, y, '0.0 s', 18, '#e2e6e6').setDepth(4);
     if (caption) text(scene, x, y + 38, caption, 12, LABEL, false).setDepth(4);
   }
+
   draw(g: Graphics, t: number): void {
     g.lineStyle(1.5, INK, 0.55).strokeCircle(this.x, this.y, 30);
     g.lineStyle(2, INK, 0.8).lineBetween(this.x, this.y - 30, this.x, this.y - 36);
@@ -165,6 +168,7 @@ class Stopwatch {
     this.readout.setText(`${t.toFixed(1)} s`);
   }
 }
+
 function spikes(g: Graphics, x1: number, x2: number, y: number, down = false): void {
   g.lineStyle(1.4, HAZARD, 0.8).beginPath().moveTo(x1, y);
   for (let x = x1; x < x2; x += 16) g.lineTo(x + 8, y + (down ? 12 : -12)).lineTo(Math.min(x2, x + 16), y);
@@ -181,10 +185,12 @@ class Door {
   ) {
     this.platform = host.platform(x, this.y, 30, 720, true);
   }
+
   open(dt: number): void {
     this.y = Math.max(GY - 1100, this.y - 240 * dt);
     this.host.movePlatform(this.platform, this.x, this.y);
   }
+
   draw(g: Graphics): void {
     const top = this.platform.y - 360;
     g.lineStyle(2, INK, 0.7).strokeRect(this.x - 15, top, 30, 720);
@@ -192,18 +198,20 @@ class Door {
       g.lineStyle(1, INK, 0.2).lineBetween(this.x - 15, top + i * 45, this.x + 15, top + 30 + i * 45);
   }
 }
-/** Draws a cell: membrane, a faint fill, and a nucleus. */
+
 function cell(g: Graphics, x: number, y: number, r: number, color: number, alpha = 1): void {
   g.fillStyle(color, 0.14 * alpha).fillCircle(x, y, r);
   g.lineStyle(1.6, color, 0.9 * alpha).strokeCircle(x, y, r);
   g.fillStyle(color, 0.7 * alpha).fillCircle(x + r * 0.15, y - r * 0.1, r * 0.28);
 }
+
 function heart(g: Graphics, x: number, y: number, size: number, color: number): void {
   g.fillStyle(color, 1)
     .fillCircle(x - size * 0.5, y - size * 0.2, size * 0.56)
     .fillCircle(x + size * 0.5, y - size * 0.2, size * 0.56)
     .fillTriangle(x - size * 1.04, y - size * 0.05, x + size * 1.04, y - size * 0.05, x, y + size * 1.1);
 }
+
 /** Beat envelope: 1 at each beat, fading quickly until the next. */
 const beat = (t: number, frequency: number) => (frequency > 0 ? Math.exp(-((((t * frequency) % 1) + 1) % 1) * 6) : 0);
 
@@ -219,12 +227,15 @@ export abstract class Device {
   constructor(protected host: DeviceHost) {
     this.statics = host.scene.add.graphics().setDepth(2);
   }
+
   get scene(): Phaser.Scene {
     return this.host.scene;
   }
+
   get busy(): boolean {
     return this.state === 'running';
   }
+
   get accent(): number {
     return this.host.accent;
   }
@@ -246,16 +257,20 @@ export abstract class Device {
   origin(): { x: number; y: number } {
     return { x: this.host.core.x, y: this.host.core.y + 120 };
   }
+
   protected ground(x1: number, x2: number, top = GY, depth = 20): Platform {
     return this.host.platform((x1 + x2) / 2, top + depth / 2, x2 - x1, depth);
   }
+
   protected label(x: number, y: number, value: string, size = 14, color = LABEL, math = true): Phaser.GameObjects.Text {
     return text(this.scene, x, y, value, size, color, math).setDepth(4);
   }
+
   protected win(): void {
     this.state = 'success';
     this.host.sound('solve');
   }
+
   protected lose(): void {
     this.state = 'idle';
     this.host.sound('wrong');
@@ -274,9 +289,11 @@ class MeasureDevice extends Device {
   ) {
     super(host);
   }
+
   private get far(): number {
     return LIP + this.spec.gap * M;
   }
+
   build(): void {
     this.ground(this.far, END, GY - 40, 160);
     this.goal = { x: END - 145, y: GY - 40 };
@@ -289,12 +306,14 @@ class MeasureDevice extends Device {
       .lineBetween(this.far, GY - 40, this.far, GY + 90)
       .strokeRect(this.far - 2, GY, 12, 12);
   }
+
   run(value: number, success: boolean): void {
     super.run(value, success);
     this.length = 0;
     this.angle = 0;
     this.stage = 'grow';
   }
+
   update(dt: number): void {
     if (this.state !== 'running') return;
     this.t += dt;
@@ -321,6 +340,7 @@ class MeasureDevice extends Device {
       }
     }
   }
+
   draw(g: Graphics): void {
     if (this.length <= 0) return;
     const shake = this.stage === 'jam' && this.t < 0.6 && this.state === 'running' ? Math.sin(this.t * 90) * 2 : 0;
@@ -344,9 +364,11 @@ class StairsDevice extends Device {
   ) {
     super(host);
   }
+
   private get ledgeX(): number {
     return LIP + 40 + (this.spec.height - 1) * 88 + 240;
   }
+
   build(): void {
     const top = GY - this.spec.height * M;
     this.goal = { x: END - 145, y: top };
@@ -366,6 +388,7 @@ class StairsDevice extends Device {
     }
     g.lineBetween(this.ledgeX, GY, this.ledgeX, top);
   }
+
   run(value: number, success: boolean): void {
     super.run(value, success);
     this.steps.forEach((p) => this.host.removePlatform(p));
@@ -380,6 +403,7 @@ class StairsDevice extends Device {
     if (success) this.win();
     else this.lose();
   }
+
   update(): void {}
   draw(): void {}
 }
@@ -387,7 +411,6 @@ class StairsDevice extends Device {
 /** Uniform motion. A cart must meet a bar that is level only at one moment on the stopwatch. */
 class CartDevice extends Device {
   private cart!: Platform;
-  private bar?: Platform;
   private clock!: Stopwatch;
   private x = 0;
   private y = GY - 10;
@@ -407,6 +430,7 @@ class CartDevice extends Device {
   private get home(): number {
     return LIP - 40;
   }
+
   private get pivot(): number {
     return LIP + this.spec.distance * M + M;
   }
@@ -415,6 +439,7 @@ class CartDevice extends Device {
     const swing = Phaser.Math.Clamp(90 * (t - (this.spec.time - 1)), 0, 180);
     return 90 + swing;
   }
+
   build(): void {
     const { distance } = this.spec;
     this.ground(this.pivot, END);
@@ -427,6 +452,7 @@ class CartDevice extends Device {
     this.statics.lineStyle(2, INK, 0.6).lineBetween(this.pivot, GY, this.pivot, GY + 90);
     this.clock = new Stopwatch(this.scene, this.pivot - 40, GY - 210);
   }
+
   run(value: number, success: boolean): void {
     super.run(value, success);
     this.x = this.home;
@@ -435,9 +461,11 @@ class CartDevice extends Device {
     this.fall = false;
     this.arrived = false;
   }
+
   private dock(): number {
     return this.pivot + M - 40;
   }
+
   update(dt: number): void {
     if (this.state === 'idle') {
       this.demo = (this.demo + dt) % (this.spec.time + 2.5);
@@ -471,12 +499,13 @@ class CartDevice extends Device {
         if (this.success) {
           this.x = this.home + this.spec.distance * M;
           this.arrived = true;
-          this.bar = this.host.platform(this.pivot - 40, GY + 6, 80, 12, true);
+          this.host.platform(this.pivot - 40, GY + 6, 80, 12, true);
         } else if (travelled >= this.spec.distance + 0.5) this.fall = true;
       }
     }
     this.host.movePlatform(this.cart, this.x, this.y);
   }
+
   private restart(): void {
     this.x = this.home;
     this.y = GY - 10;
@@ -498,6 +527,7 @@ class CartDevice extends Device {
     }
     this.host.movePlatform(this.cart, this.x, this.y);
   }
+
   draw(g: Graphics): void {
     const level = this.arrived || this.state === 'success',
       time = this.state === 'idle' ? this.demo : level ? this.spec.time : this.t;
@@ -535,33 +565,40 @@ class MeetDevice extends Device {
     super(host);
     this.runner = new Formula(host.scene, 0, GY - 28, '𝑥', 46, '#d6d9d7').setDepth(9).setVisible(false);
   }
+
   private get start(): number {
     return this.spec.trapX - this.spec.distance * M;
   }
+
   private get runnerStart(): number {
     return this.spec.trapX + this.spec.runnerDistance * M;
   }
+
   build(): void {
     ruler(this.scene, this.statics, this.start, GY + 40, this.spec.distance);
     ruler(this.scene, this.statics, this.spec.trapX, GY + 72, this.spec.runnerDistance);
     this.clock = new Stopwatch(this.scene, this.spec.trapX - 150, 330);
     this.cartX = this.start;
   }
+
   origin(): { x: number; y: number } {
     return { x: this.spec.trapX, y: GY - 40 };
   }
+
   run(value: number, success: boolean): void {
     super.run(value, success);
     this.cartX = this.start;
     this.charge();
     this.caught = false;
   }
+
   private charge(): void {
     this.charging = true;
     this.chargeTime = 0;
     this.runnerX = this.runnerStart;
     this.runner.setVisible(true);
   }
+
   reset(): void {
     super.reset();
     this.cartX = this.start;
@@ -570,6 +607,7 @@ class MeetDevice extends Device {
     this.runner.setVisible(false);
     this.cooldown = 2.5;
   }
+
   update(dt: number): void {
     if (this.state === 'success') return;
     if (this.charging && !this.caught) {
@@ -601,6 +639,7 @@ class MeetDevice extends Device {
       this.lose();
     }
   }
+
   draw(g: Graphics): void {
     this.runner.setPosition(this.runnerX, GY - 28);
     this.clock.draw(g, this.charging || this.caught ? this.chargeTime : 0);
@@ -617,6 +656,7 @@ interface LeverItem {
   slot: number;
   text: Phaser.GameObjects.Text;
 }
+
 /** A lever (or equal-arm balance) that settles by the sign of its net moment, F₁L₁ − F₂L₂. */
 class LeverDevice extends Device {
   private angle = 0;
@@ -631,14 +671,17 @@ class LeverDevice extends Device {
   ) {
     super(host);
   }
+
   private get pivot(): [number, number] {
     return [this.spec.pivotX ?? LIP + 20 + this.spec.arms[0] * M, this.spec.pivotY ?? GY];
   }
+
   private idleLoads(): Load[] {
     return this.spec.control === 'mass'
       ? this.spec.loads.map((l) => (l.label === '𝑥' ? { ...l, mass: 0 } : l))
       : this.spec.loads;
   }
+
   build(): void {
     const [px, py] = this.pivot,
       [a1, a2] = this.spec.arms;
@@ -657,6 +700,7 @@ class LeverDevice extends Device {
     this.makeItems();
     this.angle = this.rest(this.loads);
   }
+
   private makeItems(): void {
     this.items.forEach((i) => i.text.destroy());
     this.items = [];
@@ -672,10 +716,12 @@ class LeverDevice extends Device {
         });
       }
   }
+
   private rest(loads: Load[]): number {
     const net = netMoment(loads);
     return Math.abs(net) < 1e-9 ? 0 : Math.sign(net) * 10;
   }
+
   run(value: number, success: boolean): void {
     super.run(value, success);
     this.loads = leverLoads(this.spec, value);
@@ -683,15 +729,18 @@ class LeverDevice extends Device {
     this.hold = 0;
     this.host.sound('grab');
   }
+
   reset(): void {
     super.reset();
     this.loads = this.idleLoads();
     this.makeItems();
   }
+
   origin(): { x: number; y: number } {
     const [px, py] = this.pivot;
     return { x: px + this.spec.arms[1] * M, y: py - 30 };
   }
+
   update(dt: number): void {
     const target = this.rest(this.loads);
     this.angle = approach(this.angle, target, 18 * dt);
@@ -710,11 +759,13 @@ class LeverDevice extends Device {
       this.lose();
     }
   }
+
   private at(distance: number): [number, number] {
     const [px, py] = this.pivot,
       a = rad(this.angle);
     return [px + Math.cos(a) * distance * M, py + Math.sin(a) * distance * M];
   }
+
   draw(g: Graphics): void {
     const [a1, a2] = this.spec.arms,
       [lx, ly] = this.at(-a1),
@@ -756,52 +807,9 @@ class LeverDevice extends Device {
       item.text.setText(value).setPosition(bx, by);
     }
   }
+
   private slotsAt(load: Load): number {
     return this.items.filter((i) => i.load.side === load.side && i.load.arm === load.arm).length;
-  }
-}
-
-/** A drawbridge on a motorised hinge, turned clockwise by the rail's angle. */
-class RotateDevice extends Device {
-  private angle = 90;
-  private hold = 0;
-  constructor(
-    host: DeviceHost,
-    private spec: Spec<'rotate'>,
-  ) {
-    super(host);
-  }
-  build(): void {
-    this.ground(LIP + this.spec.length * M, END);
-    protractor(this.scene, this.statics, LIP, GY, 110, 0, 180);
-  }
-  run(value: number, success: boolean): void {
-    super.run(value, success);
-    this.hold = 0;
-  }
-  update(dt: number): void {
-    if (this.state !== 'running') return;
-    const target = 90 - this.value;
-    this.angle = approach(this.angle, target, 70 * dt);
-    if (this.angle !== target) return;
-    this.hold += dt;
-    if (this.success) {
-      this.angle = 0;
-      this.host.platform(LIP + (this.spec.length * M) / 2, GY + 6, this.spec.length * M, 12, true);
-      this.win();
-    } else if (this.hold > 1.2) {
-      this.angle = 90;
-      this.lose();
-    }
-  }
-  draw(g: Graphics): void {
-    g.lineStyle(8, this.state === 'success' ? this.accent : INK, 0.8).lineBetween(
-      LIP,
-      GY + 5,
-      LIP + Math.cos(rad(this.angle)) * this.spec.length * M,
-      GY + 5 - Math.sin(rad(this.angle)) * this.spec.length * M,
-    );
-    g.fillStyle(INK, 1).fillCircle(LIP, GY + 5, 5);
   }
 }
 
@@ -817,11 +825,13 @@ class MirrorDevice extends Device {
     super(host);
     this.current = spec.control === 'tilt' ? (spec.tilt ?? 0) : 0;
   }
+
   private get enemy(): boolean {
     return (
       this.host.boss && Math.hypot(this.spec.laser[0] - this.host.core.x, this.spec.laser[1] - this.host.core.y) < 120
     );
   }
+
   build(): void {
     const s = this.spec,
       g = this.statics;
@@ -846,9 +856,11 @@ class MirrorDevice extends Device {
     if (s.floor === undefined && s.mirror[1] < GY - 20)
       g.lineStyle(1, INK, 0.45).lineBetween(s.mirror[0], s.mirror[1] + 6, s.mirror[0], GY + 60);
   }
+
   origin(): { x: number; y: number } {
     return { x: this.spec.mirror[0], y: this.spec.mirror[1] };
   }
+
   update(dt: number): void {
     if (this.state !== 'running') return;
     this.current = approach(this.current, this.value, 80 * dt);
@@ -867,10 +879,12 @@ class MirrorDevice extends Device {
       this.win();
     } else this.lose();
   }
+
   reset(): void {
     super.reset();
     this.lit = false;
   }
+
   draw(g: Graphics): void {
     const s = this.spec,
       ray = traceLight(s, this.current, this.host.boss ? 40 : 18);
@@ -930,12 +944,15 @@ class SquaresDevice extends Device {
     super(host);
     this.rise = spec.rise ?? 1;
   }
+
   private get anchor(): [number, number] {
     return [LIP + this.spec.run * M, GY - this.rise * M];
   }
+
   private get distance(): number {
     return Math.hypot(this.spec.run, this.rise);
   }
+
   build(): void {
     const [ax, ay] = this.anchor;
     this.ledge = this.host.platform((ax + END) / 2, ay + 300, END - ax, 600);
@@ -944,12 +961,14 @@ class SquaresDevice extends Device {
     ruler(this.scene, this.statics, ax + 12, GY, 6, { vertical: true });
     if (this.spec.plank) this.label(LIP + 150, GY - 150, `plank ${this.spec.plank} m`, 14, '#dfe4e5', false);
   }
+
   run(value: number, success: boolean): void {
     super.run(value, success);
     this.length = 0;
     this.tip = 0;
     this.stage = this.spec.plank ? 'lift' : 'grow';
   }
+
   update(dt: number): void {
     if (this.state !== 'running') return;
     this.t += dt;
@@ -985,6 +1004,7 @@ class SquaresDevice extends Device {
       }
     }
   }
+
   draw(g: Graphics): void {
     const [ax, ay] = this.anchor;
     g.lineStyle(1.2, INK, 0.5).strokeRect(ax - 2, ay - 1, 12, 10);
@@ -1081,9 +1101,11 @@ class WaveDevice extends Device {
     this.amplitude = spec.mode === 'amplitude' ? 0.5 : 1;
     this.frequency = spec.mode === 'amplitude' ? spec.frequency : 0.5;
   }
+
   private get reference(): number {
     return this.spec.cycles! / this.spec.seconds!;
   }
+
   build(): void {
     const top = GY - this.spec.ledge * M,
       farX = LIP + 6 * M;
@@ -1103,6 +1125,7 @@ class WaveDevice extends Device {
       this.label(farX - 40, GY - 292, 'vibrations', 12, LABEL, false);
     }
   }
+
   run(value: number, success: boolean): void {
     super.run(value, success);
     const t = this.host.time();
@@ -1114,6 +1137,7 @@ class WaveDevice extends Device {
     if (success) this.win();
     else this.lose();
   }
+
   update(): void {
     const t = this.host.time();
     for (const p of this.near)
@@ -1125,6 +1149,7 @@ class WaveDevice extends Device {
         this.host.hurt(player.x);
     }
   }
+
   draw(g: Graphics): void {
     for (const p of [...this.near, ...this.far]) {
       g.lineStyle(1, MUTED, 0.5).lineBetween(p.baseX, GY + 90, p.x, p.y);
@@ -1153,9 +1178,11 @@ class ScopeDevice extends Device {
     if (spec.mode === 'amplitude') this.frequency = this.shown.frequency = spec.frequency;
     else this.amplitude = this.shown.amplitude = spec.amplitude;
   }
+
   private get box(): [number, number, number, number] {
     return this.host.boss ? [260, 120, 400, 240] : [LIP + 40, 150, 400, 240];
   }
+
   build(): void {
     const [x, y, w, h] = this.box,
       g = this.statics;
@@ -1172,10 +1199,12 @@ class ScopeDevice extends Device {
       .strokeRect(x, y, w, h);
     this.label(x + w / 2, y + h + 20, '1 ms per column · 1 division per row', 12, LABEL, false);
   }
+
   origin(): { x: number; y: number } {
     const [x, y, w, h] = this.box;
     return { x: x + w / 2, y: y + h / 2 };
   }
+
   run(value: number, success: boolean): void {
     super.run(value, success);
     if (this.spec.mode === 'amplitude') this.amplitude = value;
@@ -1186,9 +1215,11 @@ class ScopeDevice extends Device {
       Phaser.Math.Clamp(this.amplitude * 0.05, 0.02, 0.3),
     );
   }
+
   reset(): void {
     super.reset();
   }
+
   update(dt: number): void {
     this.shown.amplitude = approach(this.shown.amplitude, this.amplitude, 6 * dt);
     this.shown.frequency = approach(this.shown.frequency, this.frequency, 900 * dt);
@@ -1198,6 +1229,7 @@ class ScopeDevice extends Device {
     if (this.success) this.win();
     else this.lose();
   }
+
   draw(g: Graphics): void {
     const [x, y, w, h] = this.box,
       div = h / 8;
@@ -1242,6 +1274,7 @@ class RopeDevice extends Device {
   ) {
     super(host);
   }
+
   private get speed(): number {
     return this.spec.distance / this.spec.seconds;
   }
@@ -1249,9 +1282,11 @@ class RopeDevice extends Device {
   private get rest(): number {
     return GY + this.amplitude * M;
   }
+
   private get length(): number {
     return this.spec.spacing * 4 + 1;
   }
+
   build(): void {
     this.ground(LIP + this.length * M, END);
     for (let k = 0; k < 4; k++) {
@@ -1273,6 +1308,7 @@ class RopeDevice extends Device {
     const elapsed = now - this.started;
     return d <= this.speed * elapsed ? vibration(this.amplitude, this.frequency, elapsed - d / this.speed) : 0;
   }
+
   run(value: number, success: boolean): void {
     super.run(value, success);
     this.frequency = value;
@@ -1281,6 +1317,7 @@ class RopeDevice extends Device {
     if (success) this.win();
     else this.lose();
   }
+
   update(dt: number): void {
     this.pulse += dt;
     const now = this.host.time();
@@ -1288,6 +1325,7 @@ class RopeDevice extends Device {
       this.host.movePlatform(p, p.baseX, this.rest + 6 - this.height(1 + k * this.spec.spacing, now) * M),
     );
   }
+
   draw(g: Graphics): void {
     const now = this.host.time();
     g.lineStyle(2, INK, 0.75).beginPath();
@@ -1314,6 +1352,7 @@ class LineDevice extends Device {
   ) {
     super(host);
   }
+
   build(): void {
     const g = this.statics,
       { x: ox, y: oy, unit: u } = GRID;
@@ -1326,27 +1365,33 @@ class LineDevice extends Device {
     this.label(ox + 16 * u + 16, oy, '𝑥', 16);
     this.label(ox, oy - 8 * u - 16, '𝑦', 16);
   }
+
   private line(): [number, number] {
     return this.spec.control === 'k' ? [this.value, this.spec.b ?? 0] : [this.spec.k!, this.value];
   }
+
   origin(): { x: number; y: number } {
     const [x, y] = gridPoint(...this.spec.core);
     return { x, y: y + 40 };
   }
+
   run(value: number, success: boolean): void {
     super.run(value, success);
     this.progress = 0;
   }
+
   reset(): void {
     super.reset();
     this.progress = 0;
   }
+
   update(dt: number): void {
     if (this.state !== 'running') return;
     this.progress = approach(this.progress, 1, 1.2 * dt);
     if (this.success && this.progress * 12 >= this.spec.core[0]) this.win();
     else if (this.progress === 1) this.lose();
   }
+
   draw(g: Graphics): void {
     if (this.state === 'idle') return;
     const [k, b] = this.line(),
@@ -1372,12 +1417,15 @@ class LaunchDevice extends Device {
   ) {
     super(host);
   }
+
   private get top(): number {
     return GY - this.spec.height * M;
   }
+
   private get spikeY(): number {
     return GY - (this.spec.height + 1.6) * M;
   }
+
   build(): void {
     this.ground(LIP, END, this.top, GY - this.top + 20);
     this.goal = { x: END - 145, y: this.top };
@@ -1385,12 +1433,14 @@ class LaunchDevice extends Device {
     spikes(this.statics, LIP - 120, LIP, this.spikeY, true);
     this.statics.lineStyle(1, INK, 0.45).lineBetween(LIP - 120, this.spikeY, LIP, this.spikeY);
   }
+
   run(value: number, success: boolean): void {
     super.run(value, success);
     this.armed = Math.min(value, this.spec.height + 3);
     if (success) this.win();
     else this.lose();
   }
+
   update(dt: number): void {
     this.cooldown -= dt;
     const player = this.host.player();
@@ -1407,6 +1457,7 @@ class LaunchDevice extends Device {
     }
     if (player.top < this.spikeY + 12 && player.x > LIP - 120 && player.x < LIP) this.host.hurt(player.x + 40);
   }
+
   draw(g: Graphics): void {
     const lit = this.armed > 0;
     g.lineStyle(2, lit ? this.accent : INK, lit ? 0.9 : 0.5).strokeEllipse(this.padX, GY - 3, 70, 12);
@@ -1433,9 +1484,11 @@ class DivisionDevice extends Device {
   ) {
     super(host);
   }
+
   private get d(): number {
     return this.spec.size * M;
   }
+
   private get far(): number {
     return LIP + this.spec.cells * this.d;
   }
@@ -1453,9 +1506,11 @@ class DivisionDevice extends Device {
     this.statics.lineStyle(1, INK, 0.4).strokeCircle(this.dish.x, this.dish.y, 62);
     if (this.spec.period) this.clock = new Stopwatch(this.scene, this.dish.x - 130, this.dish.y);
   }
+
   origin(): { x: number; y: number } {
     return { x: 650, y: 400 };
   }
+
   run(value: number, success: boolean): void {
     super.run(value, success);
     this.target = Math.min(divisionsFor(this.spec, value), 6);
@@ -1465,6 +1520,7 @@ class DivisionDevice extends Device {
     this.drop = 0;
     this.popped = false;
   }
+
   reset(): void {
     super.reset();
     this.target = 0;
@@ -1476,6 +1532,7 @@ class DivisionDevice extends Device {
     const g = Math.min(cap, Math.floor(t / step + 1e-9));
     return [g, g ? Math.min(1, (t - g * step) / 0.35) : 1];
   }
+
   update(dt: number): void {
     this.demo += dt;
     if (this.state !== 'running') return;
@@ -1511,6 +1568,7 @@ class DivisionDevice extends Device {
       this.fail();
     }
   }
+
   private fail(): void {
     this.target = 0;
     this.clockTime = 0;
@@ -1536,6 +1594,7 @@ class DivisionDevice extends Device {
     }
     return [px, py];
   }
+
   draw(g: Graphics): void {
     const running = this.state !== 'idle';
     const [gen, q] = running ? this.generation(this.stage === 'grow' ? this.t : this.end + 1, this.target) : [0, 1];
@@ -1553,7 +1612,6 @@ class DivisionDevice extends Device {
         [px, py] = this.cluster(this.dish.x, this.dish.y, j >> 1, dg - 1, 26);
       cell(g, px + (cx - px) * dq, py + (cy - py) * dq, 12 - dg * 1.5, INK, 0.8);
     }
-    // The row in the gap.
     const r = this.d / 2 - 3;
     for (let j = 0; j < 2 ** gen; j++) {
       const [cx, cy] = this.slot(j),
@@ -1561,6 +1619,7 @@ class DivisionDevice extends Device {
       cell(g, px + (cx - px) * q, py + (cy - py) * q, r, this.accent);
     }
   }
+
   private drawBoss(g: Graphics, gen: number, q: number): void {
     const { x: cx, y: cy } = this.host.core,
       ring = this.spec.cells;
@@ -1606,6 +1665,7 @@ class MicroscopeDevice extends Device {
   ) {
     super(host);
   }
+
   build(): void {
     this.ground(LIP, END);
     this.door = new Door(this.host, LIP + 720);
@@ -1649,6 +1709,7 @@ class MicroscopeDevice extends Device {
       this.label(x - 5, GY - 50, 'slide  + →', 12, LABEL, false);
     }
   }
+
   update(dt: number): void {
     this.flash = Math.max(0, this.flash - dt);
     if (this.state === 'success') {
@@ -1681,6 +1742,7 @@ class MicroscopeDevice extends Device {
       this.lose();
     }
   }
+
   draw(g: Graphics): void {
     this.door.draw(g);
     const { x: vx, y: vy, r } = this.view,
@@ -1739,15 +1801,19 @@ class FoodChainDevice extends Device {
     super(host);
     this.sunlight = spec.demo;
   }
+
   private get top(): number {
     return GY - this.spec.ledge * M;
   }
+
   private get spikeY(): number {
     return GY - (this.spec.ledge + 2.3) * M;
   }
+
   private get fox(): number {
     return chainEnergy(this.sunlight, this.spec.ratio, 2);
   }
+
   build(): void {
     const ledgeX = LIP + 130;
     this.ground(ledgeX, END, this.top, GY - this.top + 20);
@@ -1757,7 +1823,6 @@ class FoodChainDevice extends Device {
     this.statics.lineStyle(1, INK, 0.45).lineBetween(LIP, this.spikeY, ledgeX, this.spikeY);
     this.height = this.liftTarget;
     this.lift = this.host.platform(this.shaft, GY + 6 - this.height * M, 110, 12);
-    // The energy pyramid.
     const g = this.statics,
       cx = LIP + 560,
       names = ['grass', 'rabbits', 'foxes'];
@@ -1781,14 +1846,17 @@ class FoodChainDevice extends Device {
     this.label(cx - 260, 134, 'sunlight', 12, LABEL, false);
     this.label(this.shaft, GY + 34, 'fox lift', 12, LABEL, false);
   }
+
   private get liftTarget(): number {
     return Phaser.Math.Clamp(this.fox, 0, this.spec.ledge + 2.1);
   }
+
   run(value: number, success: boolean): void {
     super.run(value, success);
     this.sunlight = value;
     this.hold = 0;
   }
+
   update(dt: number): void {
     const target = this.liftTarget;
     this.height = approach(this.height, target, 1.5 * dt);
@@ -1810,6 +1878,7 @@ class FoodChainDevice extends Device {
       this.lose();
     }
   }
+
   draw(g: Graphics): void {
     [0, 1, 2].forEach((level) =>
       this.tiers[level].setText(
@@ -1836,9 +1905,11 @@ class PulseDevice extends Device {
   ) {
     super(host);
   }
+
   private get rate(): number {
     return this.spec.bpm / 60;
   }
+
   build(): void {
     this.ground(LIP, END);
     this.door = new Door(this.host, LIP + 700);
@@ -1847,11 +1918,13 @@ class PulseDevice extends Device {
     this.label(this.heartAt.x, this.heartAt.y + 120, 'heartbeats', 12, LABEL, false);
     this.label(this.pacer.x, this.pacer.y + 92, 'pacemaker', 12, LABEL, false);
   }
+
   run(value: number, success: boolean): void {
     super.run(value, success);
     this.pace = value / 60;
     this.started = this.host.time();
   }
+
   update(dt: number): void {
     if (this.state === 'success') {
       this.door.open(dt);
@@ -1868,6 +1941,7 @@ class PulseDevice extends Device {
       this.lose();
     }
   }
+
   draw(g: Graphics): void {
     this.door.draw(g);
     const now = this.host.time(),
@@ -1913,9 +1987,11 @@ class LensDevice extends Device {
     this.u = spec.mode === 'same' ? 5 : 3;
     this.screen = spec.mode === 'same' ? 2 * spec.focal : spec.track!;
   }
+
   private get lens(): number {
     return LIP + (this.spec.mode === 'same' ? 5 : 4) * M;
   }
+
   build(): void {
     this.ground(LIP, END);
     this.door = new Door(this.host, END - 260);
@@ -1943,13 +2019,16 @@ class LensDevice extends Device {
     if (this.spec.mode === 'enlarge')
       g.lineStyle(1.5, INK, 0.4).lineBetween(x + M, this.axis + 125, x + this.spec.track! * M, this.axis + 125);
   }
+
   run(value: number, success: boolean): void {
     super.run(value, success);
     this.hold = 0;
   }
+
   private get image(): number | undefined {
     return this.u > this.spec.focal + 1e-9 ? imageDistance(this.u, this.spec.focal) : undefined;
   }
+
   update(dt: number): void {
     if (this.state === 'success') {
       this.door.open(dt);
@@ -1972,6 +2051,7 @@ class LensDevice extends Device {
       this.win();
     } else this.lose();
   }
+
   draw(g: Graphics): void {
     this.door.draw(g);
     const x = this.lens,
@@ -1980,13 +2060,11 @@ class LensDevice extends Device {
       top = a - this.h * M;
     const ox = x - this.u * M,
       sx = x + this.screen * M;
-    // Object: an upright arrow on a stand.
     g.lineStyle(1.5, INK, 0.45).lineBetween(ox, a, ox, GY);
     g.lineStyle(3, this.accent, 0.95)
       .lineBetween(ox, a, ox, top)
       .lineBetween(ox, top, ox - 7, top + 10)
       .lineBetween(ox, top, ox + 7, top + 10);
-    // Screen.
     g.lineStyle(4, INK, 0.7).lineBetween(sx, a - 120, sx, a + 120);
     g.lineStyle(1.5, INK, 0.45).lineBetween(sx, a + 120, sx, GY);
     if (this.spec.mode === 'enlarge')
@@ -2035,8 +2113,6 @@ export function createDevice(host: DeviceHost, spec: DeviceSpec): Device {
       return new MeetDevice(host, spec);
     case 'lever':
       return new LeverDevice(host, spec);
-    case 'rotate':
-      return new RotateDevice(host, spec);
     case 'mirror':
       return new MirrorDevice(host, spec);
     case 'squares':

@@ -28,17 +28,21 @@ export class Token {
     this.body.setBounce(0.42, 0.25).setDragX(80).setGravityY(700).setMaxVelocity(1100, 1100);
     this.visual = new Formula(scene, x, y, source, 36).setDepth(12);
   }
+
   get x(): number {
     return this.collider.x;
   }
+
   get y(): number {
     return this.collider.y;
   }
+
   hold(): void {
     this.state = 'held';
     this.body.enable = false;
     this.age = 0;
   }
+
   release(x: number, y: number, vx = 0, vy = 0): void {
     this.state = vx || vy ? 'thrown' : 'loose';
     this.age = 0;
@@ -47,6 +51,7 @@ export class Token {
     this.body.reset(x, y);
     this.body.setVelocity(vx, vy);
   }
+
   update(dt: number, x?: number, y?: number): void {
     this.age += dt;
     if (this.state === 'held') this.visual.setPosition(x!, y!).setRotation(0);
@@ -56,6 +61,7 @@ export class Token {
       else this.visual.rotation *= 0.85;
     }
   }
+
   destroy(): void {
     this.ground?.destroy();
     this.visual.destroy();
@@ -92,13 +98,16 @@ export class Rack {
     this.container.add(this.label);
     this.refresh();
   }
+
   get source(): string {
     return this.choices[this.index];
   }
+
   cycle(direction: number): void {
     this.index = Phaser.Math.Wrap(this.index + direction, 0, this.choices.length);
     this.refresh();
   }
+
   take(): string {
     const source = this.source;
     if (this.limited) {
@@ -108,6 +117,7 @@ export class Rack {
     }
     return source;
   }
+
   refresh(): void {
     this.value?.destroy();
     this.container.setVisible(this.choices.length > 0);
@@ -157,6 +167,7 @@ export class Rail {
       .setDepth(5);
     this.refresh();
   }
+
   source(): string {
     return this.values.map((t) => t ?? '').join('');
   }
@@ -164,6 +175,7 @@ export class Rail {
   display(): string {
     return `${this.result.display}${this.spec.units ? ` ${this.spec.units}` : ''}`.replace(' °', '°');
   }
+
   refresh(): void {
     this.slotTexts.forEach((t) => t.destroy());
     this.slotTexts = [];
@@ -188,12 +200,14 @@ export class Rail {
       .setColor(this.result.valid ? '#d3d9dc' : '#b6c0c6');
     this.preview.setText('');
   }
+
   slotAt(worldX: number, worldY: number): number {
     if (Math.abs(worldY - this.y) > 75) return -1;
     return this.slotPositions.findIndex(
       (x) => Math.abs(this.x + x - worldX) < (this.spec.slots.length === 1 ? 65 : 30),
     );
   }
+
   insert(source: string, slot: number): string | null | undefined {
     if (slot < 0 || !compatible(source, this.spec.slots[slot])) return undefined;
     const old = this.values[slot];
@@ -202,6 +216,7 @@ export class Rail {
     this.refresh();
     return old;
   }
+
   remove(slot: number): string | null {
     const source = this.values[slot];
     this.values[slot] = null;
@@ -209,6 +224,7 @@ export class Rail {
     this.refresh();
     return source;
   }
+
   draw(time: number, nearby: boolean, held: string | null, showPreview: boolean): void {
     const g = this.graphic.clear();
     g.fillStyle(0x0a0d10, 0.9).fillRoundedRect(-this.width / 2 - 28, -34, this.width + 198, 73, 8);

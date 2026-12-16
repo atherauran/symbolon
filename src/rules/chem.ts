@@ -1,5 +1,3 @@
-/** 初中 chemistry: formulas, the reactions a reaction spot can run, and balancing. No Phaser dependencies. */
-
 /** Relative molecular mass. Air averages 29: a gas lighter than air rises. */
 export const MASS: Record<string, number> = {
   H2: 2,
@@ -36,71 +34,21 @@ export interface Reaction {
   light?: boolean;
 }
 export const REACTIONS: Reaction[] = [
+  { in: [['H', 1], ['H', 1]], out: [['H2', 1]] },
+  { in: [['O', 1], ['O', 1]], out: [['O2', 1]] },
+  { in: [['H2', 2], ['O2', 1]], out: [['H2O', 2]] },
+  { in: [['C', 1], ['O2', 1]], out: [['CO2', 1]] },
+  { in: [['H2', 1], ['Cl2', 1]], out: [['HCl', 2]] },
+  { in: [['Na', 2], ['Cl2', 1]], out: [['NaCl', 2]] },
+  { in: [['H2O', 2]], out: [['H2', 2], ['O2', 1]], power: true },
   {
-    in: [
-      ['H', 1],
-      ['H', 1],
-    ],
-    out: [['H2', 1]],
-  },
-  {
-    in: [
-      ['O', 1],
-      ['O', 1],
-    ],
-    out: [['O2', 1]],
-  },
-  {
-    in: [
-      ['H2', 2],
-      ['O2', 1],
-    ],
-    out: [['H2O', 2]],
-  },
-  {
-    in: [
-      ['C', 1],
-      ['O2', 1],
-    ],
-    out: [['CO2', 1]],
-  },
-  {
-    in: [
-      ['H2', 1],
-      ['Cl2', 1],
-    ],
-    out: [['HCl', 2]],
-  },
-  {
-    in: [
-      ['Na', 2],
-      ['Cl2', 1],
-    ],
-    out: [['NaCl', 2]],
-  },
-  {
-    in: [['H2O', 2]],
-    out: [
-      ['H2', 2],
-      ['O2', 1],
-    ],
-    power: true,
-  },
-  {
-    in: [
-      ['CO2', 1],
-      ['H2O', 1],
-    ],
-    out: [
-      ['starch', 1],
-      ['O2', 1],
-    ],
+    in: [['CO2', 1], ['H2O', 1]],
+    out: [['starch', 1], ['O2', 1]],
     light: true,
   },
 ];
 
 const key = (formulas: string[]) => [...formulas].sort().join('+');
-/** The reaction these substances start, in any order, under these conditions. */
 export function findReaction(inputs: string[], { power = false, light = false } = {}): Reaction | null {
   const k = key(inputs);
   return (
@@ -121,13 +69,14 @@ export function balanced(reaction: Pick<Reaction, 'in' | 'out'>): boolean {
   return [...new Set([...Object.keys(a), ...Object.keys(b)])].every((el) => a[el] === b[el]);
 }
 
-/** One substance in an equation being balanced: formula, balanced coefficient, side (0 left, 1 right), current coefficient. */
+/** A term in a balancing puzzle. `need` is the balanced coefficient. */
 export interface Species {
   formula: string;
   need: number;
   side: 0 | 1;
   count: number;
 }
+
 /** Unbalanced equations, as [formula, balanced coefficient, side]. Each starts with every coefficient at 1. */
 export const EQUATIONS: Record<string, [string, number, 0 | 1][]> = {
   h2: [
@@ -177,10 +126,8 @@ export const EQUATIONS: Record<string, [string, number, 0 | 1][]> = {
 };
 export const makeEquation = (id: string): Species[] =>
   EQUATIONS[id].map(([formula, need, side]) => ({ formula, need, side, count: 1 }));
-/** Molecules still missing before the equation balances. */
 export const missing = (species: Species[]) => species.reduce((a, s) => a + s.need - s.count, 0);
 
-/** Elements whose atoms do not match across the arrow. */
 export function unbalanced(species: Species[]): Set<string> {
   const n: [Record<string, number>, Record<string, number>] = [{}, {}];
   for (const s of species)

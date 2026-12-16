@@ -74,6 +74,7 @@ function mix(a: Pose, b: Pose, t: number): Pose {
     arms: [mixTuple(a.arms[0], b.arms[0], t), mixTuple(a.arms[1], b.arms[1], t)],
   };
 }
+
 /** legs: [f0, lift0, f1, lift1]; arms: [swing0, bend0, swing1, bend1]. */
 function pose(hip: number, lean: number, legs: number[], arms: number[], width: number, spread: number): Pose {
   return {
@@ -89,6 +90,7 @@ function pose(hip: number, lean: number, legs: number[], arms: number[], width: 
     ],
   };
 }
+
 /**
  * Static poses are drawn as 2D mirror images when facing left (like the reference's 3/4 stances),
  * so their limbs swap sides; side = 1 facing right, -1 facing left, 0 in the front view.
@@ -345,6 +347,7 @@ export class Dust {
     }
     if (this.particles.length > 500) this.particles.splice(0, this.particles.length - 500);
   }
+
   update(dt: number): void {
     this.g.clear();
     this.particles = this.particles.filter((p) => p.life > 0);

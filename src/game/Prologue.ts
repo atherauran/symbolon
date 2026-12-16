@@ -59,7 +59,7 @@ export class Prologue extends Phaser.Scene {
   private description!: Phaser.GameObjects.Text;
   private hover = -1;
   private picked = -1;
-  /** Time since the pick; the scene before it only waits. */
+  /** Time since pen selection; stays at zero until a pen is picked. */
   private t = 0;
   private clock = 0;
   private finished = false;
@@ -69,6 +69,7 @@ export class Prologue extends Phaser.Scene {
   constructor() {
     super('Prologue');
   }
+
   init(args: PrologueArgs): void {
     this.args = args;
     this.hover = this.picked = -1;
@@ -76,6 +77,7 @@ export class Prologue extends Phaser.Scene {
     this.finished = false;
     this.glyphs = [];
   }
+
   create(): void {
     this.cameras.main.setBackgroundColor('#06080d').setZoom(1).centerOn(640, 360).fadeIn(900, 6, 8, 13);
     this.g = this.add.graphics();
@@ -125,6 +127,7 @@ export class Prologue extends Phaser.Scene {
   private cell(row: number, col: number): [number, number] {
     return [PAPER.x + col * PAPER.advance + row * PAPER.slant, PAPER.y + row * PAPER.row];
   }
+
   private penEnds(i: number, lift = 0): [number, number, number, number] {
     const x = PEN.x + i * PEN.gap,
       y = PEN.y - lift,
@@ -132,6 +135,7 @@ export class Prologue extends Phaser.Scene {
       dy = Math.sin(PEN.tilt) * PEN.length * 0.42;
     return [x - dx / 2, y - dy / 2, x + dx / 2, y + dy / 2];
   }
+
   private penAt(px: number, py: number): number {
     let best = -1,
       distance = 22;
@@ -146,6 +150,7 @@ export class Prologue extends Phaser.Scene {
     });
     return best;
   }
+
   private setHover(i: number): void {
     if (i === this.hover) return;
     this.hover = i;
@@ -154,6 +159,7 @@ export class Prologue extends Phaser.Scene {
     this.trait.setText(c ? c.trait : 'Choose your pen.');
     this.description.setText(c ? c.description : '');
   }
+
   private pick(i: number): void {
     this.setHover(i);
     this.picked = i;
@@ -214,7 +220,6 @@ export class Prologue extends Phaser.Scene {
   }
 
   private room(g: Phaser.GameObjects.Graphics): void {
-    // Window and moon.
     g.fillStyle(0x0d1630, 1).fillRect(110, 90, 210, 170);
     g.lineStyle(2, 0x3c4f80, 0.8)
       .strokeRect(110, 90, 210, 170)
@@ -236,7 +241,6 @@ export class Prologue extends Phaser.Scene {
     );
     g.lineStyle(2, 0xffd97a, 0.85).lineBetween(400, 194, 428, 200).lineBetween(428, 200, 428, 224);
     g.lineStyle(1, 0x2a3558, 0.9).lineBetween(0, 560, 1280, 560);
-    // Lamp light pools on the desk.
     for (let i = 6; i > 0; i--) g.fillStyle(0xffd678, 0.022).fillCircle(900, 390, 70 + i * 55);
     g.lineStyle(3, 0x6b7bb0, 0.9).lineBetween(1060, 430, 1090, 300).lineBetween(1090, 300, 1010, 250);
     g.lineStyle(3, 0xffd97a, 0.95).strokePoints(
@@ -249,6 +253,7 @@ export class Prologue extends Phaser.Scene {
       true,
     );
   }
+
   private desk(g: Phaser.GameObjects.Graphics): void {
     g.fillStyle(0x0b1020, 1).fillPoints(
       [
@@ -263,6 +268,7 @@ export class Prologue extends Phaser.Scene {
     g.lineBetween(440, 540, 480, 430).lineBetween(1110, 540, 1140, 430);
     g.lineBetween(460, 540, 460, 640).lineBetween(1090, 540, 1090, 640);
   }
+
   private chair(g: Phaser.GameObjects.Graphics): void {
     g.lineStyle(2, 0x6b7bb0, 0.8)
       .lineBetween(345, 452, 455, 452)
@@ -270,7 +276,6 @@ export class Prologue extends Phaser.Scene {
       .lineBetween(445, 452, 445, 560)
       .lineBetween(345, 452, 327, 320);
   }
-  /** The worksheet: a pale sheet with four rows of sums. */
   private page(g: Phaser.GameObjects.Graphics, t: number, picked: boolean): void {
     const shake = picked && t > 2.4 && t < 5 ? (Math.random() - 0.5) * 2 : 0;
     g.fillStyle(0xe4e9f2, 1).fillPoints(
@@ -330,6 +335,7 @@ export class Prologue extends Phaser.Scene {
     const sink = ([x, y]: Point): Point => [lerp(x, SINK[0], pull * pull), lerp(y, SINK[1], pull * pull)];
     return { pull, ...(Object.fromEntries(Object.entries(joints).map(([k, v]) => [k, sink(v)])) as typeof joints) };
   }
+
   private hand(t: number, picked: boolean): Point {
     const rest = KID.rest;
     if (!picked) return [rest[0], rest[1] + Math.sin(this.clock * 1.3) * 2];
@@ -338,6 +344,7 @@ export class Prologue extends Phaser.Scene {
     const w = span(t, 0.9, 1.7);
     return [ax - 6 + Math.sin(w * 9) * 6, ay + 12 + w * 4 - Math.abs(Math.cos(w * 7)) * 6];
   }
+
   private pens(g: Phaser.GameObjects.Graphics, t: number): void {
     CHARACTERS.forEach((c, i) => {
       const chosen = i === this.picked;
@@ -381,7 +388,6 @@ export class Prologue extends Phaser.Scene {
           k = picked ? ease(span(t, t0, t0 + 0.9)) : 0;
         glyph.text.setAlpha(k > 0 ? 0 : 1);
         if (!k) continue;
-        // The equals sign leaves the page and snaps at the kid.
         let x = lerp(x0, head[0] + 70 + Math.cos(glyph.row * 1.7 + this.clock) * 34, k),
           y = lerp(y0, head[1] + 10 + Math.sin(glyph.row * 2.3 + this.clock * 1.3) * 30, k);
         x = lerp(x, SINK[0], pull);

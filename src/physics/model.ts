@@ -1,43 +1,34 @@
 import { evaluate, format, near, type Value } from '../math/evaluate';
 import type { Beat, DeviceSpec, Load } from '../game/types';
 
-/**
- * Middle-school physics, exactly. Each function is a textbook law; devices animate with these
- * functions and `judge` decides success from them, so what the player sees and the verdict agree.
- */
+// Shared physics calculations for device animations and puzzle judgments.
 export const M = 80; // pixels per meter
 export const GY = 618; // ground top
 export const LIP = 950; // edge of the starting ground
 export const G = 10; // N/kg, the 初中 convention
-/** The coordinate grid used by the line boss: origin and pixels per unit. */
+/** Line boss grid origin and pixels per unit. */
 export const GRID = { x: 320, y: 520, unit: 50 };
 export const gridPoint = (x: number, y: number): [number, number] => [GRID.x + x * GRID.unit, GRID.y - y * GRID.unit];
 
 const fmt = (n: number) => format({ num: n });
 const mod = (n: number, m: number) => ((n % m) + m) % m;
 
-/** Uniform motion: time = distance ÷ speed. */
 export const travelTime = (distance: number, speed: number) => distance / speed;
-/** Weight: G = mg. */
 export const weight = (load: Load) => load.force ?? (load.mass ?? 0) * G;
 /** Lever: net moment F·L, positive when the right side is heavier. */
 export const netMoment = (loads: Load[]) =>
   loads.reduce((sum, l) => sum + l.side * weight(l) * l.arm * (l.count ?? 1), 0);
 /** Law of reflection for directions in degrees (0° = right, 90° = up). */
 export const reflect = (incoming: number, tilt: number) => mod(2 * tilt - incoming, 360);
-/** Vibration: y = A·sin(2πft). */
 export const vibration = (amplitude: number, frequency: number, t: number, phase = 0) =>
   amplitude * Math.sin(2 * Math.PI * frequency * t + phase);
-/** Waves: v = λf. */
 export const wavelength = (speed: number, frequency: number) => speed / frequency;
-/** Cell division: one cell becomes 2ⁿ cells after n divisions. */
 export const cellsAfter = (divisions: number) => 2 ** divisions;
 /** Whole divisions a culture completes: the value itself, or elapsed time ÷ period. */
 export const divisionsFor = (spec: Extract<DeviceSpec, { kind: 'division' }>, value: number) =>
   spec.period ? Math.floor(value / spec.period + 1e-9) : value;
 /** Microscope images are inverted: moving the slide by d moves the image by −d (in stage units). */
 export const imageOffset = (offset: number, shift: number) => offset - shift;
-/** Food chain energy: each level keeps `ratio` of the level below. */
 export const chainEnergy = (sunlight: number, ratio: number, level: number) => sunlight * ratio ** level;
 /** Convex lens image distance for a real image (u > f). Rendering only; puzzles use the 初中 f / 2f rules. */
 export const imageDistance = (u: number, f: number) => (u * f) / (u - f);
@@ -46,6 +37,7 @@ export interface Ray {
   points: [number, number][];
   hit: boolean;
 }
+
 /** Traces a light ray in world pixels (y down) through one mirror. */
 export function traceLight(spec: Extract<DeviceSpec, { kind: 'mirror' }>, value: number, sensorRadius = 18): Ray {
   const tilt = spec.control === 'tilt' ? value : (spec.tilt ?? 0);
@@ -102,7 +94,6 @@ export interface Verdict {
 }
 const verdict = (success: boolean, readout: string): Verdict => ({ success, readout });
 
-/** Judges a rail's value against its device, or against its target for math devices. */
 export function judge(beat: Beat, value: Value): Verdict {
   const v = value.num,
     spec = beat.rail,
@@ -134,12 +125,18 @@ export function judge(beat: Beat, value: Value): Verdict {
       if (v <= 0) return verdict(false, 'The pad needs a positive height.');
       return verdict(
         near(v, device.height),
-        `The pad throws you ${fmt(v)} m up${near(v, device.height) ? ', level with the ledge.' : v < device.height ? ', short of the ledge.' : ', into the spikes above the ledge.'}`,
+        `The pad throws you ${fmt(v)} m up${
+          near(v, device.height) ? ', level with the ledge.' :
+          v < device.height ? ', short of the ledge.' : ', into the spikes above the ledge.'
+        }`,
       );
     case 'stairs':
       return verdict(
         near(v, device.height),
-        `${fmt(v)} steps of 1 m reach ${fmt(v)} m${near(v, device.height) ? ', level with the ledge.' : v < device.height ? '. Too low for the ledge.' : '. Higher than the ledge.'}`,
+        `${fmt(v)} steps of 1 m reach ${fmt(v)} m${
+          near(v, device.height) ? ', level with the ledge.' :
+          v < device.height ? '. Too low for the ledge.' : '. Higher than the ledge.'
+        }`,
       );
     case 'cart': {
       if (v <= 0) return verdict(false, v === 0 ? 'At 0 m/s the cart never moves.' : 'The cart moves the wrong way.');
@@ -169,13 +166,6 @@ export function judge(beat: Beat, value: Value): Verdict {
       return verdict(
         near(net, 0),
         near(net, 0) ? `${readout} Balanced.` : `${readout} It tips ${net > 0 ? 'right' : 'left'}.`,
-      );
-    }
-    case 'rotate': {
-      const final = mod(90 - v, 360);
-      return verdict(
-        near(final, 0) || near(final, 360),
-        `The bridge now points ${fmt(final > 180 ? final - 360 : final)}° from horizontal.`,
       );
     }
     case 'mirror': {
@@ -239,7 +229,10 @@ export function judge(beat: Beat, value: Value): Verdict {
         );
       return verdict(
         success,
-        `${lead} ${success ? 'They fill the gap exactly.' : cells < device.cells ? 'They fall short of the far side.' : 'Too many for the gap. The row buckles.'}`,
+        `${lead} ${
+          success ? 'They fill the gap exactly.' :
+          cells < device.cells ? 'They fall short of the far side.' : 'Too many for the gap. The row buckles.'
+        }`,
       );
     }
     case 'microscope': {
@@ -248,14 +241,20 @@ export function judge(beat: Beat, value: Value): Verdict {
         const image = device.specimen * v;
         return verdict(
           near(image, device.gate),
-          `At ${fmt(v)}×, the ${fmt(device.specimen)} mm cell looks ${fmt(image)} mm long${near(image, device.gate) ? ', exactly as wide as the lock.' : image < device.gate ? '. It does not reach both sides of the lock.' : '. It overflows the lock.'}`,
+          `At ${fmt(v)}×, the ${fmt(device.specimen)} mm cell looks ${fmt(image)} mm long${
+            near(image, device.gate) ? ', exactly as wide as the lock.' :
+            image < device.gate ? '. It does not reach both sides of the lock.' : '. It overflows the lock.'
+          }`,
         );
       }
       const final = imageOffset(device.offset, v);
       if (near(final, 0)) return verdict(true, 'The cell sits in the centre of the view.');
       return verdict(
         false,
-        `The image moves ${v > 0 ? 'left' : 'right'}${Math.abs(final) > 5 ? ' and leaves the view' : `, ${fmt(Math.abs(final))} mm ${final < 0 ? 'left' : 'right'} of centre`}.`,
+        `The image moves ${v > 0 ? 'left' : 'right'}${
+          Math.abs(final) > 5 ? ' and leaves the view' :
+          `, ${fmt(Math.abs(final))} mm ${final < 0 ? 'left' : 'right'} of centre`
+        }.`,
       );
     }
     case 'foodchain': {
@@ -263,14 +262,21 @@ export function judge(beat: Beat, value: Value): Verdict {
       const fox = chainEnergy(v, device.ratio, 2);
       return verdict(
         near(fox, device.ledge),
-        `Grass ${fmt(v)} kJ → rabbits ${fmt(chainEnergy(v, device.ratio, 1))} kJ → foxes ${fmt(fox)} kJ. The lift rises ${fmt(fox)} m${near(fox, device.ledge) ? ', level with the ledge.' : fox < device.ledge ? ', short of the ledge.' : ', into the spikes.'}`,
+        `Grass ${fmt(v)} kJ → rabbits ${fmt(chainEnergy(v, device.ratio, 1))} kJ → foxes ${fmt(fox)} kJ. ` +
+        `The lift rises ${fmt(fox)} m${
+          near(fox, device.ledge) ? ', level with the ledge.' :
+          fox < device.ledge ? ', short of the ledge.' : ', into the spikes.'
+        }`,
       );
     }
     case 'pulse': {
       if (v <= 0) return verdict(false, 'The pacemaker is silent.');
       return verdict(
         near(v, device.bpm),
-        `${fmt(v)} beats per minute${near(v, device.bpm) ? ': in step with the heart.' : v < device.bpm ? ' is slower than the heart.' : ' is faster than the heart.'}`,
+        `${fmt(v)} beats per minute${
+          near(v, device.bpm) ? ': in step with the heart.' :
+          v < device.bpm ? ' is slower than the heart.' : ' is faster than the heart.'
+        }`,
       );
     }
     case 'lens': {
@@ -291,10 +297,9 @@ export function judge(beat: Beat, value: Value): Verdict {
         return verdict(false, `The image forms ${fmt(image)} m behind the lens, past the end of the screen track.`);
       return verdict(
         v < 2 * f - 1e-9,
-        `A sharp image lands ${fmt(image)} m behind the lens, ${size} than the object${v < 2 * f - 1e-9 ? '. It fills the lock.' : '. Too small for the lock.'}`.replace(
-          'the same size than',
-          'the same size as',
-        ),
+        `A sharp image lands ${fmt(image)} m behind the lens, ${size} than the object${
+          v < 2 * f - 1e-9 ? '. It fills the lock.' : '. Too small for the lock.'
+        }`.replace('the same size than', 'the same size as'),
       );
     }
     case 'line': {

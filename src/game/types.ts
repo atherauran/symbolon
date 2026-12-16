@@ -86,13 +86,13 @@ export const CHARACTERS: Character[] = [
   },
 ];
 
-/** Math effects turn a value directly into geometry. They carry no units and make no physical claims. */
+/** Math effects directly change geometry or solve for x. */
 export type MathEffect = 'extend' | 'solve';
 export type SlotType = 'value' | 'operator';
 export interface RailSpec {
   label: string;
   slots: SlotType[];
-  /** One carried token per slot. Tests check it against the tokens unlocked by then. */
+  /** One token per slot; used to check puzzle solvability. */
   solution: string[];
   effect: MathEffect | 'device';
   target?: number;
@@ -110,10 +110,8 @@ export interface Load {
   label?: string;
   count?: number;
 }
-/**
- * Physics devices simulate one 初中 law exactly. Positions are world pixels; physical quantities are SI.
- * Every device is judged by `judge()` in physics/model.ts, which the device animation follows.
- */
+
+/** Device positions use zone-local pixels; physical quantities use SI units. */
 export type DeviceSpec =
   | { kind: 'measure'; gap: number; start: number }
   | { kind: 'stairs'; height: number; bricks?: boolean }
@@ -131,7 +129,6 @@ export type DeviceSpec =
       pivotX?: number;
       pivotY?: number;
     }
-  | { kind: 'rotate'; length: number }
   | {
       kind: 'mirror';
       laser: [number, number];
@@ -190,11 +187,11 @@ export interface Beat {
 export interface BossPhase extends Beat {
   component: string;
   attack: string;
-  counter: string;
   hits: number;
   core?: [number, number];
 }
-/** A checkpoint is a zone; boss phases are zones too. */
+
+/** Boss phases are checkpointed zones. */
 export interface CheckpointState {
   version: 4;
   character: CharacterId;
